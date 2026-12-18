@@ -33,8 +33,7 @@ scilab.png||SciLab certification|Edupyramids`.split('\n').map(l=>l.split('|'));
 
 /* ---------- BUILD LISTS ---------- */
 const plist=$('.plist');
-projects.forEach((p,i)=>plist.insertAdjacentHTML('beforeend',`<div class="proj fade" data-i="${i}"><span>${p.cat}</span><h3>${p.t}</h3><span>View project</span></div>`));
-const hov=document.createElement('div');hov.className='proj-img';hov.innerHTML='<img alt="">';document.body.append(hov);
+projects.forEach((p,i)=>plist.insertAdjacentHTML('beforeend',`<div class="proj fade" data-i="${i}"><span>${p.cat}</span><h3>${p.t}</h3><span class="go">Show report</span></div>`));
 const grid=$('.grid');
 certs.forEach(([img,pdf,t,s],i)=>grid.insertAdjacentHTML('beforeend',`<div class="cert fade" data-i="${i}"><div class="ph reveal-img"><img src="${enc(img)}" alt="${t}" loading="lazy"></div><h4>${t}</h4><p>${s}</p></div>`));
 
@@ -113,25 +112,17 @@ if(matchMedia('(pointer:fine)').matches){
       gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.3,y:(e.clientY-r.top-r.height/2)*.4,duration:.4})});
     b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}));
   });
-  // floating project image follows the cursor on hover
-  const hx=gsap.quickTo(hov,'x',{duration:.5,ease:'power3'}),hy=gsap.quickTo(hov,'y',{duration:.5,ease:'power3'});
-  addEventListener('mousemove',e=>{hx(e.clientX+30);hy(e.clientY-120)});
-  $$('.proj').forEach(p=>{
-    p.addEventListener('mouseenter',()=>{$('img',hov).src=enc(projects[p.dataset.i].img);
-      gsap.to(hov,{clipPath:'inset(0 0 0% 0)',duration:.6,ease:'power4.out'})});
-    p.addEventListener('mouseleave',()=>gsap.to(hov,{clipPath:'inset(100% 0 0 0)',duration:.5,ease:'power4.in'}));
-  });
 }
 
 /* ---------- PROJECT PAGE (full-screen panel transition) ---------- */
 const panel=$('.panel'),body=$('.panel-body');
-const openPanel=i=>{const p=projects[i];
-  body.innerHTML=`<img src="${enc(p.img)}" alt="${p.t}"><h2>${p.t}</h2><p>${p.d}</p><p>${p.tags}</p><a class="btn" href="${enc(p.pdf)}" target="_blank">View technical report</a>`;
+const openPanel=i=>{const p=projects[i],u=enc(p.pdf);
+  body.className='panel-body rep';
+  body.innerHTML=`<h2>${p.t}</h2><div class="meta"><span>Technical report · ${p.tags}</span><a href="${u}" target="_blank">Open in new tab</a></div><iframe src="${u}" title="${p.t} report"></iframe>`;
   lenis.stop();gsap.set(panel,{visibility:'visible'});
   gsap.fromTo(panel,{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0% 0 0 0)',duration:1,ease:'power4.inOut'});
-  gsap.from(body.children,{y:60,opacity:0,duration:1,stagger:.1,delay:.6,ease:'power3.out'});
-  gsap.from($('img',body),{scale:1.25,duration:1.6,delay:.4,ease:'power3.out'});
-  panel.scrollTop=0};
+  gsap.from([$('h2',body),$('.meta',body)],{y:50,opacity:0,duration:1,stagger:.1,delay:.6,ease:'power3.out'});
+  gsap.from($('iframe',body),{y:80,opacity:0,duration:1.1,delay:.75,ease:'power3.out'})};
 $$('.proj').forEach(p=>p.onclick=()=>openPanel(p.dataset.i));
 $('.panel .close').onclick=()=>gsap.to(panel,{clipPath:'inset(0 0 100% 0)',duration:.9,ease:'power4.inOut',onComplete:()=>{gsap.set(panel,{visibility:'hidden'});lenis.start()}});
 
@@ -144,3 +135,17 @@ $$('.cert').forEach(el=>el.onclick=()=>{const [img,pdf,t]=certs[el.dataset.i];
   gsap.from([lbi,lba],{y:40,opacity:0,scale:.94,duration:.9,stagger:.1,delay:.35,ease:'power3.out'})});
 $('.lightbox .close').onclick=()=>gsap.to(lb,{clipPath:'inset(0 0 100% 0)',duration:.7,ease:'power4.inOut',onComplete:()=>{gsap.set(lb,{visibility:'hidden'});lenis.start()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')$$('.close').forEach(b=>b.offsetParent!==null&&getComputedStyle(b.parentNode).visibility==='visible'&&b.click())});
+
+/* ---------- SKILLS: infinite rows (reacts to scroll speed, slows on hover) ---------- */
+(()=>{const rows=$$('.skrow');if(!rows.length)return;let vel=0;
+  const st=rows.map((r,i)=>{const t=$('.sktrack',r);t.innerHTML=t.innerHTML.repeat(4);
+    const dir=+r.dataset.dir,d=34+i*9,
+      tw=dir>0?gsap.to(t,{xPercent:-25,duration:d,ease:'none',repeat:-1}):gsap.fromTo(t,{xPercent:-25},{xPercent:0,duration:d,ease:'none',repeat:-1}),
+      s={k:1};
+    r.addEventListener('mouseenter',()=>gsap.to(s,{k:.12,duration:.6}));
+    r.addEventListener('mouseleave',()=>gsap.to(s,{k:1,duration:.8}));
+    return{tw,s}});
+  ScrollTrigger.create({onUpdate:s=>vel=s.getVelocity()/220});
+  gsap.ticker.add(()=>{vel*=.93;const b=1+Math.min(Math.abs(vel),12),sg=Math.abs(vel)>1&&vel<0?-1:1;
+    st.forEach(o=>o.tw.timeScale(b*sg*o.s.k))});
+  if(reduce)st.forEach(o=>o.tw.pause())})();
