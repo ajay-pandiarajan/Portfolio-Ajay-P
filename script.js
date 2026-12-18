@@ -272,4 +272,22 @@ if(matchMedia('(pointer:fine)').matches){
     });
   }
 })();
+/* ---------- HERO: Interactive Photo Stack Reveal ---------- */
+(() => {
+  const stack = $('#pfStack');
+  if (!stack) return;
+  const cards = $$('.pf-card', stack).reverse(); // top card first (slot 3 -> 0)
+  let peeledCount = 0;
+
+  stack.addEventListener('click', () => {
+    if (peeledCount < cards.length) {
+      cards[peeledCount].classList.add('peeled');
+      peeledCount++;
+    } else {
+      // All peeled -> reset stack on next click
+      cards.forEach(c => c.classList.remove('peeled'));
+      peeledCount = 0;
+    }
+  });
+})();
 
