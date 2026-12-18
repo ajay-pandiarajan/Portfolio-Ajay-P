@@ -27,8 +27,6 @@ dsaa.png|dsa.pdf|Data Structures and Algorithms|Infosys Springboard
 nosqll.png|nosql.pdf|Introduction to NoSQL databases|Infosys Springboard
 se2.png|se.pdf|Software Engineering and Agile|Infosys Springboard
 Iv_cert.jpg||Industrial visit — BSNL|Bharat Sanchar Nigam Limited
-kare.jpg||EUPHORIA 26 @ KARE
-alti.jpg||Altium Education Basic PCB Design
 cedu.png||C certification|Edupyramids
 pythone.png||Python certification|Edupyramids
 scilab.png||SciLab certification|Edupyramids`.split('\n').map(l=>l.split('|'));
@@ -37,7 +35,25 @@ scilab.png||SciLab certification|Edupyramids`.split('\n').map(l=>l.split('|'));
 const plist=$('#projects .plist');
 projects.forEach(p=>plist.insertAdjacentHTML('beforeend',`<a class="proj fade" href="${enc(p.pdf)}" target="_blank" rel="noopener"><span>${p.cat}</span><h3>${p.t}</h3><span class="go">Show report</span></a>`));
 const clist=$('.clist');
-certs.forEach(([img,pdf,t,s])=>clist.insertAdjacentHTML('beforeend',`<a class="proj fade" href="${enc(pdf||img)}" target="_blank" rel="noopener"><span>${s}</span><h3>${t}</h3><span class="go">Show certificate</span></a>`));
+/* group an issuer into a filter chip (add a keyword here for new issuers; anything else goes to "Other") */
+const grp=s=>/NPTEL/i.test(s)?'NPTEL':/Infosys/i.test(s)?'Infosys':/HP LIFE/i.test(s)?'HP LIFE':/Edupyramids/i.test(s)?'Edupyramids':/SSI/i.test(s)?'SSI':/IEEE/i.test(s)?'IEEE':'Other';
+certs.forEach(([img,pdf,t,s])=>clist.insertAdjacentHTML('beforeend',`<a class="proj fade" href="${enc(pdf||img)}" target="_blank" rel="noopener" data-img="${enc(img)}" data-g="${grp(s)}" data-q="${(t+' '+s).toLowerCase()}"><img class="cthumb" src="${enc(img)}" alt="" loading="lazy"><span>${s}</span><h3>${t}</h3><span class="go">Show certificate</span></a>`));
+
+/* ---------- CERTIFICATES: filter chips + live search ---------- */
+(()=>{const rows=$$('.proj',clist);if(!rows.length)return;
+ const groups=[...new Set(certs.map(c=>grp(c[3])))],count=g=>rows.filter(a=>a.dataset.g===g).length;
+ clist.insertAdjacentHTML('beforebegin',`<div class="cbar"><div class="cchips">${['All',...groups].map((g,i)=>`<button type="button" class="cchip${i?'':' on'}" data-g="${g}" aria-pressed="${i?'false':'true'}">${g}<i>${g==='All'?rows.length:count(g)}</i></button>`).join('')}</div><input class="csearch" type="search" placeholder="Search certificates…" aria-label="Search certificates"><p class="cmeta">Showing ${rows.length} of ${rows.length}</p></div>`);
+ clist.insertAdjacentHTML('afterend','<p class="cnone" hidden>No certificates match your search.</p>');
+ const bar=$('.cbar'),meta=$('.cmeta',bar),none=$('.cnone'),box=$('.cchips',bar);let g='All',q='';
+ const apply=()=>{const shown=[];
+  rows.forEach(a=>{const ok=(g==='All'||a.dataset.g===g)&&a.dataset.q.includes(q);a.style.display=ok?'':'none';if(ok)shown.push(a)});
+  meta.textContent=`Showing ${shown.length} of ${rows.length}`;none.hidden=shown.length>0;
+  if(shown.length)gsap.fromTo(shown,{y:24,opacity:0},{y:0,opacity:1,duration:reduce?.01:.5,stagger:reduce?0:.035,ease:'power3.out',overwrite:true});
+  ScrollTrigger.refresh()};
+ box.addEventListener('click',e=>{const b=e.target.closest('.cchip');if(!b)return;g=b.dataset.g;
+  $$('.cchip',box).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});apply()});
+ $('.csearch',bar).addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();apply()});
+})();
 
 /* auto-update the Projects / Certificates counters from the lists above */
 {const sb=$$('.stats b');if(sb[0])sb[0].dataset.count=projects.length;if(sb[1])sb[1].dataset.count=certs.length}
@@ -181,4 +197,19 @@ if(matchMedia('(pointer:fine)').matches){
   c.addEventListener('pointerleave',()=>{c.classList.remove('hot');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
  });
  if(!fine){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.55});cards.forEach(c=>io.observe(c))}
+})();
+
+/* ---------- CERTIFICATES: floating image preview that follows the cursor (mouse only) ---------- */
+(()=>{const list=$('.clist');if(!list||!matchMedia('(pointer:fine)').matches||reduce)return;
+ const box=document.createElement('div');box.className='cprev';box.innerHTML='<img alt="">';document.body.append(box);
+ const im=$('img',box);gsap.set(box,{opacity:0,scale:.85});
+ const qx=gsap.quickTo(box,'x',{duration:.5,ease:'power3'}),qy=gsap.quickTo(box,'y',{duration:.5,ease:'power3'}),qr=gsap.quickTo(box,'rotation',{duration:.6,ease:'power3'});
+ let lx=0;
+ const pos=e=>{const w=box.offsetWidth,h=box.offsetHeight;
+  let x=e.clientX+36;if(x+w>innerWidth-16)x=e.clientX-w-36;
+  return[x,Math.min(Math.max(e.clientY-h/2,16),innerHeight-h-16)]};
+ list.addEventListener('mouseenter',e=>{const[x,y]=pos(e);gsap.set(box,{x,y});lx=e.clientX;gsap.to(box,{opacity:1,scale:1,duration:.4,ease:'power3.out',overwrite:'auto'})});
+ list.addEventListener('mousemove',e=>{const[x,y]=pos(e);qx(x);qy(y);qr(gsap.utils.clamp(-8,8,(e.clientX-lx)*.4));lx=e.clientX});
+ list.addEventListener('mouseover',e=>{const a=e.target.closest('.proj');if(a&&a.dataset.img!==im.dataset.cur){im.dataset.cur=a.dataset.img;im.src=a.dataset.img}});
+ list.addEventListener('mouseleave',()=>{gsap.to(box,{opacity:0,scale:.85,duration:.3,ease:'power3.in',overwrite:'auto'});qr(0)});
 })();
