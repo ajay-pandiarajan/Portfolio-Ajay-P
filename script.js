@@ -27,6 +27,8 @@ dsaa.png|dsa.pdf|Data Structures and Algorithms|Infosys Springboard
 nosqll.png|nosql.pdf|Introduction to NoSQL databases|Infosys Springboard
 se2.png|se.pdf|Software Engineering and Agile|Infosys Springboard
 Iv_cert.jpg||Industrial visit — BSNL|Bharat Sanchar Nigam Limited
+kare.jpg||EUPHORIA 26 @ KARE
+alti.jpg||Altium Education Basic PCB Design
 cedu.png||C certification|Edupyramids
 pythone.png||Python certification|Edupyramids
 scilab.png||SciLab certification|Edupyramids`.split('\n').map(l=>l.split('|'));
