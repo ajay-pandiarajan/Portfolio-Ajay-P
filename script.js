@@ -213,32 +213,97 @@ if(matchMedia('(pointer:fine)').matches){
  list.addEventListener('mouseover',e=>{const a=e.target.closest('.proj');if(a&&a.dataset.img!==im.dataset.cur){im.dataset.cur=a.dataset.img;im.src=a.dataset.img}});
  list.addEventListener('mouseleave',()=>{gsap.to(box,{opacity:0,scale:.85,duration:.3,ease:'power3.in',overwrite:'auto'});qr(0)});
 })();
-/* ---------- HERO: Multilingual Greeting Switcher ---------- */
+/* ---------- HERO: Multilingual Greeting Card (responsive + interactive) ---------- */
 (() => {
-  const btn = $('#greetBtn'), word = $('#greetWord'), sub = $('#greetSub');
-  if (!btn) return;
+  const btn = $('#greetBtn'); if (!btn) return;
+  const word = $('#greetWord'), script = $('#greetScript'), sub = $('#greetSub'),
+        idx = $('#gIndex'), bar = $('#gBar'), clock = $('#gClock'), hint = $('#gHint');
   const list = [
-    ['Vanakkam', 'Tamil · Madurai'],
-    ['Hello', 'English · Global'],
-    ['Namaste', 'Hindi · India'],
-    ['Konnichiwa', 'Japanese · Japan'],
-    ['Bonjour', 'French · France'],
-    ['Hola', 'Spanish · Global']
+    ['Vanakkam',   'வணக்கம்',     'Tamil · Madurai'],
+    ['Hello',      'Welcome',     'English · Global'],
+    ['Namaste',    'नमस्ते',       'Hindi · India'],
+    ['Konnichiwa', 'こんにちは',    'Japanese · Japan'],
+    ['Bonjour',    'Bienvenue',   'French · France'],
+    ['Hola',       'Bienvenido',  'Spanish · Spain'],
+    ['Annyeong',   '안녕하세요',    'Korean · Korea'],
+    ['Namaskaram', 'നമസ്കാരം',     'Malayalam · Kerala']
   ];
-  let i = 0;
-  const swap = () => {
-    word.style.opacity = '0';
-    word.style.transform = 'translateY(6px)';
-    setTimeout(() => {
-      i = (i + 1) % list.length;
-      word.textContent = list[i][0];
-      sub.textContent = list[i][1];
-      word.style.opacity = '1';
-      word.style.transform = 'none';
-    }, 180);
+  const fine = matchMedia('(pointer:fine)').matches;
+  const DELAY = 3200;                       // keep in sync with gFill in CSS
+  let i = 0, timer = null, busy = false, hovering = false;
+
+  hint.textContent = fine ? 'Click to cycle →' : 'Tap to cycle →';
+
+  const pad = n => String(n).padStart(2, '0');
+  const paint = () => {
+    word.textContent = list[i][0]; script.textContent = list[i][1]; sub.textContent = list[i][2];
+    idx.textContent = `${pad(i + 1)} / ${pad(list.length)}`;
+    script.lang = ['ta','en','hi','ja','fr','es','ko','ml'][i];
   };
-  btn.addEventListener('click', swap);
-  setInterval(swap, 3500);
+  const restartBar = () => {
+    bar.classList.remove('run', 'paused'); void bar.offsetWidth;
+    if (!reduce) { bar.classList.add('run'); if (hovering) bar.classList.add('paused'); }
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (reduce || hovering || document.hidden) return;
+    timer = setTimeout(() => go(1), DELAY);
+  };
+  const go = (step = 1) => {
+    if (busy) return; busy = true;
+    word.classList.add('out'); script.classList.add('out');
+    setTimeout(() => {
+      i = (i + step + list.length) % list.length; paint();
+      word.classList.remove('out'); script.classList.remove('out');
+      restartBar(); schedule(); busy = false;
+    }, reduce ? 0 : 220);
+  };
+
+  /* ripple from the exact click / tap point */
+  btn.addEventListener('click', e => {
+    if (!reduce) {
+      const r = btn.getBoundingClientRect(), d = document.createElement('span');
+      d.className = 'g-ripple';
+      const x = e.clientX ? e.clientX - r.left : r.width / 2, y = e.clientY ? e.clientY - r.top : r.height / 2;
+      d.style.cssText = `left:${x}px;top:${y}px;width:20px;height:20px`;
+      btn.append(d); setTimeout(() => d.remove(), 700);
+    }
+    go(1);
+  });
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
+  });
+
+  /* glow follows pointer; 3D tilt on mouse only */
+  btn.addEventListener('pointermove', e => {
+    const r = btn.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    btn.style.setProperty('--mx', x + 'px'); btn.style.setProperty('--my', y + 'px');
+    if (fine && !reduce && e.pointerType === 'mouse') {
+      btn.style.setProperty('--ry', ((x / r.width - .5) * 10).toFixed(2) + 'deg');
+      btn.style.setProperty('--rx', (-(y / r.height - .5) * 10).toFixed(2) + 'deg');
+    }
+  });
+  const pause = () => { hovering = true; clearTimeout(timer); bar.classList.add('paused'); btn.classList.add('paused-ui'); };
+  const resume = () => {
+    hovering = false; bar.classList.remove('paused'); btn.classList.remove('paused-ui');
+    btn.style.setProperty('--rx', '0deg'); btn.style.setProperty('--ry', '0deg');
+    restartBar(); schedule();
+  };
+  btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause(); });
+  btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') resume(); });
+  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) pause(); });
+  btn.addEventListener('blur', resume);
+  document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : (restartBar(), schedule()));
+
+  /* live IST clock */
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+    const tick = () => clock.textContent = fmt.format(new Date()).toUpperCase() + ' IST';
+    tick(); setInterval(tick, 15000);
+  }
+
+  paint(); restartBar(); schedule();
 })();
 
 /* ---------- HERO: Local Views Counter (replace with API if needed) ---------- */
@@ -290,4 +355,3 @@ if(matchMedia('(pointer:fine)').matches){
     }
   });
 })();
-
