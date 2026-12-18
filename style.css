@@ -116,28 +116,6 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
  .cchip{flex:none}
 }
 
-/* ---------- Left Column: Reactive Thirukkural Card ---------- */
-.kural-card{
-  --mx:50%;--my:50%;--rx:0deg;--ry:0deg;
-  position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;
-  padding:18px 20px;display:flex;flex-direction:column;gap:8px;
-  background:color-mix(in srgb,var(--bg) 82%,var(--line) 18%);
-  transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition:transform .2s ease-out,border-color .35s,box-shadow .35s;
-}
-.kural-card:hover{border-color:var(--acc);box-shadow:0 14px 32px color-mix(in srgb,var(--acc) 14%,transparent)}
-.k-glow{
-  position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
-  background:radial-gradient(circle 180px at var(--mx) var(--my),color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%);
-}
-.kural-card:hover .k-glow{opacity:1}
-.k-tag,.k-tamil,.k-pron,.k-mean{position:relative;z-index:1}
-.k-tag{font:500 .72rem/1 var(--ta);letter-spacing:.03em;color:var(--acc)}
-.k-tamil{font:400 clamp(1rem,1.3vw,1.15rem)/1.7 var(--ta);color:var(--ink);letter-spacing:0.01em;transition:color .3s}
-.kural-card:hover .k-tamil{color:color-mix(in srgb,var(--acc) 25%,var(--ink))}
-.k-pron{font:400 .74rem/1.45 var(--b);font-style:italic;color:var(--mute)}
-.k-mean{font:400 .76rem/1.45 var(--b);color:color-mix(in srgb,var(--ink) 78%,var(--mute));border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-top:8px;margin-top:2px}
-
 /* ---------- Hero Widgets ---------- */
 .hero-widgets{display:flex;flex-direction:column;justify-content:space-between;gap:14px;height:100%}
 .h-card{flex:1;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:color-mix(in srgb,var(--bg) 82%,var(--line) 18%);text-align:left;color:var(--ink);transition:border-color .3s,transform .3s}
@@ -147,7 +125,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 /* ---------- Highly Reactive Multilingual Greeting Card ---------- */
 .greet-card{
   --mx:50%;--my:50%;--rx:0deg;--ry:0deg;
-  position:relative;overflow:hidden;cursor:pointer;width:100%;font-family:inherit;
+  position:relative;overflow:hidden;cursor:pointer;width:100%;min-width:0;font-family:inherit;container-type:inline-size;-webkit-tap-highlight-color:transparent;
   justify-content:space-between;gap:14px;padding:22px;
   transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
   transition:transform .18s ease-out,border-color .35s,box-shadow .35s;
@@ -168,7 +146,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 .g-index{font-variant-numeric:tabular-nums;opacity:.8}
 .g-stage{display:flex;flex-direction:column;gap:4px;min-height:68px;justify-content:center}
 .greet-word{
-  display:block;font:600 clamp(1.75rem,2.6vw,2.45rem)/1.05 var(--f);letter-spacing:-.04em;
+  display:block;font:600 clamp(1.6rem,13cqi,2.6rem)/1.05 var(--f);letter-spacing:-.04em;overflow-wrap:anywhere;
   transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease,filter .2s ease;
 }
 .greet-script{
@@ -203,7 +181,42 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 @keyframes drawSpark{to{stroke-dashoffset:0}}
 @keyframes fadeArea{to{opacity:1}}
 
+
+.greet-card:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.greet-card.paused-ui .g-live i{animation-play-state:paused}
+.g-hint{white-space:nowrap}
+.greet-sub{min-width:0}
+
+/* ---------- Responsive: hero row + widgets ---------- */
+@media(max-width:1100px){
+  .hero-row{grid-template-columns:1fr 1fr;gap:20px}
+  .hero-widgets{grid-column:1/-1;flex-direction:row;height:auto}
+  .hero-widgets .h-card{flex:1 1 0;min-width:0}
+  .pf{max-width:100%}
+}
 @media(max-width:900px){
   .hero-row{grid-template-columns:1fr}
+  .hero-widgets{height:auto}
   .pf{max-width:72%}
-  .greet-card,.kural-card{transform:none!important}
+  .greet-card{transform:none!important}
+}
+@media(max-width:600px){
+  .hero{padding-top:14vh}
+  .hero-widgets{flex-direction:column}
+  .hero-widgets .h-card{flex:0 0 auto}
+  .h-card{padding:18px}
+  .greet-card{padding:18px;gap:12px}
+  .g-stage{min-height:76px}
+  .g-hint{font-size:.7rem}
+  .pf{max-width:100%}
+  .stats{gap:8vw;flex-wrap:wrap}
+}
+@media(hover:none),(pointer:coarse){
+  .greet-card{transform:none!important}
+  .h-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .greet-card{transform:none!important}
+  .g-live i{animation:none}
+  .g-ripple{display:none}
+}
