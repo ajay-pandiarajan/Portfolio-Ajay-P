@@ -33,7 +33,7 @@ h1,h2,h3,.big,b{font-family:var(--f);letter-spacing:-.03em;line-height:1}
 .title{font-size:clamp(2.2rem,5vw,4.5rem);font-weight:600;margin-bottom:7vh;padding-bottom:3vh;border-bottom:1px solid var(--line)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6vw}
 .two h3{font-size:1.8rem;margin-bottom:1.2rem}.two p{color:var(--mute);margin-bottom:.6rem;max-width:52ch}
-.quote{font:500 clamp(1.8rem,4vw,3.6rem)/1.15 var(--f);letter-spacing:-.03em;margin-top:14vh;max-width:22ch}
+.quote{position:relative;font:600 clamp(2.4rem,6vw,6rem)/1.08 var(--f);letter-spacing:-.04em;margin-top:16vh;max-width:20ch;padding-bottom:6vh}
 .quote cite{display:block;font:400 1rem var(--b);color:var(--mute);margin-top:1.5rem}
 .row{display:grid;grid-template-columns:1fr 3fr auto;gap:3vw;padding:34px 0;border-bottom:1px solid var(--line);align-items:start}
 .row span{color:var(--mute)}.row h3{font-size:clamp(1.4rem,2.6vw,2.2rem);margin-bottom:.6rem}.row b{font-size:1.6rem;color:var(--acc);font-weight:500}
@@ -49,7 +49,7 @@ input,textarea{font:inherit;color:inherit;background:none;border:0;border-bottom
 input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form .btn{align-self:flex-start;margin-top:10px}
 .copy{margin-top:12vh;color:var(--mute);font-size:.85rem}
 .cursor{position:fixed;z-index:95;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;top:0;left:0}
-@media(max-width:800px){.bar nav{display:none}.hero-row,.two,.row{grid-template-columns:1fr}.cursor{display:none}.proj{grid-template-columns:1fr}}
+@media(max-width:800px){.bar nav{display:none}.hero-row,.two,.row{grid-template-columns:1fr}.pf{max-width:70%}.cursor{display:none}.proj{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.marquee div{animation:none}*{transition:none!important}}
 
 .proj .go{opacity:0;transform:translateX(-24px);color:var(--acc);font-weight:500;transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -58,12 +58,6 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 
 .proj{grid-template-columns:minmax(110px,14vw) 1fr auto}
 .clist .proj{padding:3vh 0}.clist .proj h3{font-size:clamp(1.3rem,3vw,2.6rem)}
-.cover{height:100svh;position:relative;overflow:hidden}
-.cover-img{position:absolute;inset:0;clip-path:inset(18% 30% 18% 30% round 16px);overflow:hidden;background:var(--line)}
-.cover-img img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
-.cover-img::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent 45%)}
-.cover-cap{position:absolute;left:4vw;bottom:6vh;color:#fff;z-index:2;opacity:0}
-.cover-cap h2{font-size:clamp(3rem,10vw,9rem);font-weight:600}.cover-cap p{margin-top:10px;opacity:.85}
 .skcols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;height:78vh;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
 .skcol{overflow:hidden;cursor:default}.skin{display:flex;flex-direction:column;gap:20px;will-change:transform}
 .skc{border:1px solid var(--line);border-radius:14px;padding:28px 26px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;transition:background .35s,color .35s,border-color .35s}
@@ -71,3 +65,10 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 .skc b{font-size:clamp(1.5rem,2.6vw,2.4rem);font-weight:600}.skc span{color:var(--mute);font-size:.88rem;transition:color .35s}
 .skc:hover{background:var(--acc);border-color:var(--acc);color:#fff}.skc:hover span{color:#fff}
 @media(max-width:800px){.skcols{grid-template-columns:repeat(2,1fr)}.skcol:nth-child(3){display:none}.proj{grid-template-columns:1fr}}
+
+.pf{perspective:900px}
+.pf-in{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:14px;background:var(--line);will-change:transform}
+.pf-in img{width:100%;height:100%;object-fit:cover;object-position:center 20%;will-change:transform}
+.pf-shut{position:absolute;inset:0;background:var(--acc);transform-origin:top;will-change:transform}
+.qw{display:inline-block;opacity:.14;will-change:transform,opacity;color:color-mix(in srgb,var(--acc) calc(var(--f,0)*100%),var(--ink))}
+.quote cite{opacity:.6}
