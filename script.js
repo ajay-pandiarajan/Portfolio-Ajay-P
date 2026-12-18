@@ -213,3 +213,63 @@ if(matchMedia('(pointer:fine)').matches){
  list.addEventListener('mouseover',e=>{const a=e.target.closest('.proj');if(a&&a.dataset.img!==im.dataset.cur){im.dataset.cur=a.dataset.img;im.src=a.dataset.img}});
  list.addEventListener('mouseleave',()=>{gsap.to(box,{opacity:0,scale:.85,duration:.3,ease:'power3.in',overwrite:'auto'});qr(0)});
 })();
+/* ---------- HERO: Multilingual Greeting Switcher ---------- */
+(() => {
+  const btn = $('#greetBtn'), word = $('#greetWord'), sub = $('#greetSub');
+  if (!btn) return;
+  const list = [
+    ['Vanakkam', 'Tamil · Madurai'],
+    ['Hello', 'English · Global'],
+    ['Namaste', 'Hindi · India'],
+    ['Konnichiwa', 'Japanese · Japan'],
+    ['Bonjour', 'French · France'],
+    ['Hola', 'Spanish · Global']
+  ];
+  let i = 0;
+  const swap = () => {
+    word.style.opacity = '0';
+    word.style.transform = 'translateY(6px)';
+    setTimeout(() => {
+      i = (i + 1) % list.length;
+      word.textContent = list[i][0];
+      sub.textContent = list[i][1];
+      word.style.opacity = '1';
+      word.style.transform = 'none';
+    }, 180);
+  };
+  btn.addEventListener('click', swap);
+  setInterval(swap, 3500);
+})();
+
+/* ---------- HERO: Local Views Counter (replace with API if needed) ---------- */
+(() => {
+  const el = $('#viewCount');
+  if (!el) return;
+  const base = 1248;
+  const stored = Number(localStorage.getItem('pf_views') || base) + 1;
+  localStorage.setItem('pf_views', stored);
+  el.textContent = stored.toLocaleString('en-IN');
+})();
+
+/* ---------- FOOTER: Live IST Clock & One-Click Copy Email ---------- */
+(() => {
+  const clk = $('#istClock');
+  if (clk) {
+    const tick = () => {
+      clk.textContent = new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true
+      }).format(new Date()) + ' IST';
+    };
+    tick();
+    setInterval(tick, 30000);
+  }
+  const cBtn = $('#copyMailBtn'), cState = $('#copyState');
+  if (cBtn) {
+    cBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText('ajaypandiyarajann@gmail.com');
+      cState.textContent = 'Copied!';
+      setTimeout(() => (cState.textContent = 'Copy'), 1800);
+    });
+  }
+})();
+
