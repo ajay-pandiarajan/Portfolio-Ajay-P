@@ -1,101 +1,146 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // ==========================================================================
-  // 1. LIGHT / DARK THEME TOGGLE FUNCTIONALITY
-  // ==========================================================================
-  const themeToggleBtn = document.querySelector(".theme-toggle-btn") || document.getElementById("theme-toggle");
+gsap.registerPlugin(ScrollTrigger);
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const enc=f=>encodeURI(f);
 
-  // SVG Icons for Light/Dark Mode
-  const sunIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
-  const moonIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+/* ---------- DATA (file names exactly as in your GitHub repo) ---------- */
+const projects=[
+ {img:'img.png',pdf:'Design of Electronic Voting Machine.pdf',cat:'Basic IoT hardware',t:'Basic Electronic Voting Machine',d:'A basic EVM built using CD4026 decade counters that count votes triggered by clock pulses and display the running tally on 7-segment LED displays in real time.',tags:'CD4026 · 7-segment display · IoT'},
+ {img:'img3.png',pdf:'Fingerprint based Electronic Voting Machine.pdf',cat:'Fingerprint based EVM',t:'Biometric Voting System',d:'A fingerprint-based EVM using an Arduino, an RM307 fingerprint sensor for voter authentication, and an LCD showing real-time vote counts and voter status after each cast.',tags:'Arduino · RM307 · Embedded systems'},
+ {img:'imag3.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'}];
+// image | pdf (blank = image opens) | title | issuer
+const certs=`nptell2.png||Introduction to Industry 4.0 & IIoT|NPTEL — Elite (60%)
+nptell1.jpeg||Introduction to Internet of Things|NPTEL — Elite (81%)
+tech.png||TechInnovative 2026-27|Second place
+erode.jpg||Paper presentation: Cobots in Healthcare|GALAXY26, GCE Erode
+C_cert.jpg||C/C++ Programming & DSA|SSI Institutions, Madurai
+Python_cert.jpg||Python Programming Language|SSI Institutions, Madurai
+Ieee_cert.jpg||English for Technical Professionals|IEEE
+hp1_cert.png||Professional Networking for Career Growth|HP LIFE
+hp2_cert.png||Critical Thinking in the AI Era|HP LIFE
+infosys1.png||Java Fundamentals|Infosys Springboard
+pythonnn.png||Python Fundamentals|Infosys Springboard
+dbms1.png|db1.pdf|Database Management System Part 1|Infosys Springboard
+dbms2.png|db2.pdf|Database Management System Part 2|Infosys Springboard
+javaa.png|java.pdf|Programming using Java|Infosys Springboard
+dsaa.png|dsa.pdf|Data Structures and Algorithms|Infosys Springboard
+nosqll.png|nosql.pdf|Introduction to NoSQL databases|Infosys Springboard
+se2.png|se.pdf|Software Engineering and Agile|Infosys Springboard
+Iv_cert.jpg||Industrial visit — BSNL|Bharat Sanchar Nigam Limited
+cedu.png||C certification|Edupyramids
+pythone.png||Python certification|Edupyramids
+scilab.png||SciLab certification|Edupyramids`.split('\n').map(l=>l.split('|'));
 
-  // Update Icon state
-  const updateToggleIcon = (isLight) => {
-    if (themeToggleBtn) {
-      themeToggleBtn.innerHTML = isLight ? moonIcon : sunIcon;
-    }
-  };
+/* ---------- BUILD LISTS ---------- */
+const plist=$('.plist');
+projects.forEach((p,i)=>plist.insertAdjacentHTML('beforeend',`<div class="proj fade" data-i="${i}"><span>${p.cat}</span><h3>${p.t}</h3><span>View project</span></div>`));
+const hov=document.createElement('div');hov.className='proj-img';hov.innerHTML='<img alt="">';document.body.append(hov);
+const grid=$('.grid');
+certs.forEach(([img,pdf,t,s],i)=>grid.insertAdjacentHTML('beforeend',`<div class="cert fade" data-i="${i}"><div class="ph reveal-img"><img src="${enc(img)}" alt="${t}" loading="lazy"></div><h4>${t}</h4><p>${s}</p></div>`));
 
-  // Check initial theme state (Saved Preference or System Preference)
-  const savedTheme = localStorage.getItem("theme");
-  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-  const isInitiallyLight = savedTheme === "light" || (!savedTheme && prefersLight);
+/* ---------- THEME ---------- */
+const root=document.documentElement;
+if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))root.classList.add('dark');
+$('.theme').onclick=()=>localStorage.setItem('theme',root.classList.toggle('dark')?'dark':'light');
 
-  if (isInitiallyLight) {
-    document.body.classList.add("light-mode");
-    document.documentElement.classList.add("light-mode");
-    updateToggleIcon(true);
-  } else {
-    updateToggleIcon(false);
-  }
+/* ---------- SMOOTH SCROLL ---------- */
+const lenis=new Lenis({lerp:.09});
+lenis.on('scroll',ScrollTrigger.update);
+gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
 
-  // Toggle Action Event Handler
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener("click", () => {
-      const isLightMode = document.body.classList.toggle("light-mode");
-      document.documentElement.classList.toggle("light-mode", isLightMode);
-
-      // Save user choice to LocalStorage
-      localStorage.setItem("theme", isLightMode ? "light" : "dark");
-      
-      // Dynamic icon swap
-      updateToggleIcon(isLightMode);
-    });
-  }
-
-  // ==========================================================================
-  // 2. DYNAMIC MOUSE LIGHTING EFFECT ON GLASS CARDS
-  // ==========================================================================
-  const glassCards = document.querySelectorAll(".glass-card");
-
-  glassCards.forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      card.style.setProperty("--mouse-x", `${x}px`);
-      card.style.setProperty("--mouse-y", `${y}px`);
-    });
-  });
-
-  // ==========================================================================
-  // 3. SCROLL REVEAL ANIMATIONS (INTERSECTION OBSERVER)
-  // ==========================================================================
-  const revealElements = document.querySelectorAll(".reveal");
-
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("active");
-        }
-      });
-    },
-    { threshold: 0.15 }
-  );
-
-  revealElements.forEach((el) => revealObserver.observe(el));
-
-  // ==========================================================================
-  // 4. ACTIVE NAVBAR LINK SWITCHING ON SCROLL
-  // ==========================================================================
-  const sections = document.querySelectorAll("section[id]");
-  const navItems = document.querySelectorAll(".nav-item");
-
-  window.addEventListener("scroll", () => {
-    let current = "";
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop;
-      if (window.pageYOffset >= sectionTop - 150) {
-        current = section.getAttribute("id");
-      }
-    });
-
-    navItems.forEach((item) => {
-      item.classList.remove("active");
-      if (item.getAttribute("href") === `#${current}`) {
-        item.classList.add("active");
-      }
-    });
+/* ---------- SPLIT TEXT (line-by-word mask reveal) ---------- */
+$$('.split').forEach(el=>{
+  const nodes=[...el.childNodes];el.innerHTML='';
+  nodes.forEach(n=>{
+    if(n.nodeType===3)n.textContent.split(/(\s+)/).forEach(w=>{
+      if(!w.trim()){el.append(w);return}
+      const o=document.createElement('span');o.style.cssText='display:inline-block;overflow:hidden;vertical-align:top';
+      o.innerHTML=`<span class="w" style="display:inline-block">${w}</span>`;el.append(o)});
+    else el.append(n);
   });
 });
+const revealSplit=(el,delay=0)=>gsap.from($$('.w',el),{yPercent:110,rotate:4,duration:1.1,ease:'power4.out',stagger:.05,delay,scrollTrigger:el.closest('.hero')?undefined:{trigger:el,start:'top 85%'}});
+
+/* ---------- SCROLL ANIMATIONS ---------- */
+function initScroll(){
+  $$('.reveal-img').forEach(w=>{
+    const im=$('img',w);
+    gsap.to(w,{clipPath:'inset(0 0 0% 0)',duration:1.3,ease:'power4.inOut',scrollTrigger:{trigger:w,start:'top 88%'}});
+    gsap.fromTo(im,{scale:1.35},{scale:1,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:w,start:'top 88%'}});
+    gsap.fromTo(im,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:w,scrub:true}}); // parallax
+  });
+  $$('.fade').forEach(el=>gsap.from(el,{y:50,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
+  $$('.split').forEach(el=>{if(!el.closest('.hero'))revealSplit(el)});
+  $$('.title').forEach(t=>gsap.from(t,{clipPath:'inset(0 0 100% 0)',y:40,duration:1,ease:'power4.out',scrollTrigger:{trigger:t,start:'top 88%'}}));
+  $$('[data-count]').forEach(n=>{const v=+n.dataset.count,o={x:0};
+    gsap.to(o,{x:v,duration:2,ease:'power2.out',scrollTrigger:{trigger:n,start:'top 95%'},onUpdate:()=>n.textContent=v%1?o.x.toFixed(2):Math.round(o.x)})});
+  gsap.to('.marquee div',{x:()=>0,scrollTrigger:{trigger:'.marquee',scrub:.5,onUpdate:s=>gsap.to('.marquee',{skewX:gsap.utils.clamp(-6,6,s.getVelocity()/-400),duration:.3,overwrite:true})}});
+}
+
+/* ---------- PRELOADER → HERO INTRO ---------- */
+const n=$('.loader-n'),c={v:0};
+gsap.timeline({onComplete:()=>{$('.loader').remove();lenis.start()}})
+  .add(()=>lenis.stop())
+  .to(c,{v:100,duration:reduce?.2:1.8,ease:'power2.inOut',onUpdate:()=>n.textContent=Math.round(c.v)})
+  .to('.loader',{yPercent:-100,duration:1,ease:'power4.inOut'},'+=.15')
+  .add(()=>{
+    revealSplit($('.hero h1'));
+    gsap.from('.hero-meta,.hero-bio,.hero-links,.stats',{y:30,opacity:0,duration:1,stagger:.12,delay:.5,ease:'power3.out'});
+    gsap.from('.bar',{y:-40,opacity:0,duration:1,delay:.6});
+    initScroll();ScrollTrigger.refresh();
+  },'-=.6');
+
+/* ---------- PAGE TRANSITION (curtain wipe between sections) ---------- */
+$$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();const target=$(a.getAttribute('href'));
+  gsap.timeline()
+    .set('.curtain',{yPercent:0,y:'100%'})
+    .to('.curtain',{y:'0%',duration:.7,ease:'power4.inOut'})
+    .add(()=>lenis.scrollTo(target,{immediate:true,offset:0}))
+    .to('.curtain',{y:'-100%',duration:.7,ease:'power4.inOut'},'+=.1');
+}));
+
+/* ---------- CURSOR + MAGNETIC BUTTONS ---------- */
+if(matchMedia('(pointer:fine)').matches){
+  const cx=gsap.quickTo('.cursor','x',{duration:.25}),cy=gsap.quickTo('.cursor','y',{duration:.25});
+  addEventListener('mousemove',e=>{cx(e.clientX);cy(e.clientY)});
+  $$('a,button,.proj,.cert').forEach(el=>{
+    el.addEventListener('mouseenter',()=>gsap.to('.cursor',{scale:3.2,duration:.3}));
+    el.addEventListener('mouseleave',()=>gsap.to('.cursor',{scale:1,duration:.3}));
+  });
+  $$('.mag').forEach(b=>{
+    b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();
+      gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.3,y:(e.clientY-r.top-r.height/2)*.4,duration:.4})});
+    b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}));
+  });
+  // floating project image follows the cursor on hover
+  const hx=gsap.quickTo(hov,'x',{duration:.5,ease:'power3'}),hy=gsap.quickTo(hov,'y',{duration:.5,ease:'power3'});
+  addEventListener('mousemove',e=>{hx(e.clientX+30);hy(e.clientY-120)});
+  $$('.proj').forEach(p=>{
+    p.addEventListener('mouseenter',()=>{$('img',hov).src=enc(projects[p.dataset.i].img);
+      gsap.to(hov,{clipPath:'inset(0 0 0% 0)',duration:.6,ease:'power4.out'})});
+    p.addEventListener('mouseleave',()=>gsap.to(hov,{clipPath:'inset(100% 0 0 0)',duration:.5,ease:'power4.in'}));
+  });
+}
+
+/* ---------- PROJECT PAGE (full-screen panel transition) ---------- */
+const panel=$('.panel'),body=$('.panel-body');
+const openPanel=i=>{const p=projects[i];
+  body.innerHTML=`<img src="${enc(p.img)}" alt="${p.t}"><h2>${p.t}</h2><p>${p.d}</p><p>${p.tags}</p><a class="btn" href="${enc(p.pdf)}" target="_blank">View technical report</a>`;
+  lenis.stop();gsap.set(panel,{visibility:'visible'});
+  gsap.fromTo(panel,{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0% 0 0 0)',duration:1,ease:'power4.inOut'});
+  gsap.from(body.children,{y:60,opacity:0,duration:1,stagger:.1,delay:.6,ease:'power3.out'});
+  gsap.from($('img',body),{scale:1.25,duration:1.6,delay:.4,ease:'power3.out'});
+  panel.scrollTop=0};
+$$('.proj').forEach(p=>p.onclick=()=>openPanel(p.dataset.i));
+$('.panel .close').onclick=()=>gsap.to(panel,{clipPath:'inset(0 0 100% 0)',duration:.9,ease:'power4.inOut',onComplete:()=>{gsap.set(panel,{visibility:'hidden'});lenis.start()}});
+
+/* ---------- CERTIFICATE LIGHTBOX ---------- */
+const lb=$('.lightbox'),lbi=$('img',lb),lba=$('a',lb);
+$$('.cert').forEach(el=>el.onclick=()=>{const [img,pdf,t]=certs[el.dataset.i];
+  lbi.src=enc(img);lbi.alt=t;lba.href=enc(pdf||img);lba.textContent=pdf?'Open PDF':'Open full image';
+  lenis.stop();gsap.set(lb,{visibility:'visible'});
+  gsap.fromTo(lb,{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0% 0 0 0)',duration:.8,ease:'power4.inOut'});
+  gsap.from([lbi,lba],{y:40,opacity:0,scale:.94,duration:.9,stagger:.1,delay:.35,ease:'power3.out'})});
+$('.lightbox .close').onclick=()=>gsap.to(lb,{clipPath:'inset(0 0 100% 0)',duration:.7,ease:'power4.inOut',onComplete:()=>{gsap.set(lb,{visibility:'hidden'});lenis.start()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$$('.close').forEach(b=>b.offsetParent!==null&&getComputedStyle(b.parentNode).visibility==='visible'&&b.click())});
