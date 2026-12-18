@@ -1,4 +1,4 @@
-:root{--bg:#e9ebed;--ink:#101214;--mute:#6a7078;--line:#c9cdd2;--acc:#2f4bff;--f:'Bricolage Grotesque',sans-serif;--b:'Hanken Grotesk',sans-serif;--ta:-apple-system,'SF Pro Display','Tamil Sangam MN','Noto Sans Tamil',sans-serif}
+:root{--bg:#e9ebed;--ink:#101214;--mute:#6a7078;--line:#c9cdd2;--acc:#2f4bff;--f:'Bricolage Grotesque',sans-serif;--b:'Hanken Grotesk',sans-serif;--ta:'Tamil Sangam MN','Noto Sans Tamil',-apple-system,sans-serif}
 html.dark{--bg:#0d0f11;--ink:#eceef0;--mute:#8b9199;--line:#252a2f;--acc:#8196ff}
 *{box-sizing:border-box;margin:0;padding:0}
 html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
@@ -133,7 +133,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 .kural-card:hover .k-glow{opacity:1}
 .k-tag,.k-tamil,.k-pron,.k-mean{position:relative;z-index:1}
 .k-tag{font:500 .72rem/1 var(--ta);letter-spacing:.03em;color:var(--acc)}
-.k-tamil{font:600 clamp(.95rem,1.25vw,1.1rem)/1.65 var(--ta);color:var(--ink);transition:color .3s}
+.k-tamil{font:400 clamp(1rem,1.3vw,1.15rem)/1.7 var(--ta);color:var(--ink);letter-spacing:0.01em;transition:color .3s}
 .kural-card:hover .k-tamil{color:color-mix(in srgb,var(--acc) 25%,var(--ink))}
 .k-pron{font:400 .74rem/1.45 var(--b);font-style:italic;color:var(--mute)}
 .k-mean{font:400 .76rem/1.45 var(--b);color:color-mix(in srgb,var(--ink) 78%,var(--mute));border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-top:8px;margin-top:2px}
@@ -172,7 +172,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
   transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease,filter .2s ease;
 }
 .greet-script{
-  display:block;font:500 .95rem/1.3 var(--ta);color:var(--mute);
+  display:block;font:400 1rem/1.4 var(--ta);color:var(--mute);
   transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s ease;
 }
 .greet-word.out{opacity:0;transform:translateY(-10px) scale(.95);filter:blur(5px)}
@@ -207,4 +207,3 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
   .hero-row{grid-template-columns:1fr}
   .pf{max-width:72%}
   .greet-card,.kural-card{transform:none!important}
-}
