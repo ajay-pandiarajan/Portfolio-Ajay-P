@@ -36,37 +36,29 @@
       </div>
     </div>
 
-    <div class="pf-stack" id="pfStack" title="Click to peel cards">
-      <!-- Main profile image revealed at the bottom -->
-      <div class="pf-in pf-main">
-        <img src="profilee.jpeg" alt="Ajay P" onerror="this.closest('.pf-stack').style.display='none'">
+    <div class="pf">
+      <div class="pf-in">
+        <img src="profilee.jpeg" alt="Ajay P" onerror="this.closest('.pf').style.display='none'">
         <i class="pf-shut"></i>
-      </div>
-
-      <!-- Interactive 4 Pillars Stack -->
-      <div class="pf-card" data-slot="0">
-        <img src="cb05b9ff.jpg" alt="Madurai Roots">
-        <span>01 · Roots · Madurai</span>
-      </div>
-      <div class="pf-card" data-slot="1">
-        <img src="1xjpgx26a9d5.jpg" alt="Digital Logic">
-        <span>02 · Logic · Signals &amp; Code</span>
-      </div>
-      <div class="pf-card" data-slot="2">
-        <img src="output_21fb33_final_ready.jpg" alt="Architectural Design">
-        <span>03 · Design · Form &amp; Structure</span>
-      </div>
-      <div class="pf-card" data-slot="3">
-        <img src="input_084dda_0.jpg" alt="Hardware PCB">
-        <span>04 · Hardware · Embedded · Tap to peel</span>
       </div>
     </div>
 
     <div class="hero-widgets">
-      <button type="button" class="h-card greet-card" id="greetBtn" title="Click to switch language">
-        <span class="h-label">Greeting · Tap to switch</span>
-        <strong class="greet-word" id="greetWord">Vanakkam</strong>
-        <span class="greet-sub" id="greetSub">Tamil · Madurai</span>
+      <button type="button" class="h-card greet-card" id="greetBtn" title="Click or move cursor to interact">
+        <div class="g-glow" aria-hidden="true"></div>
+        <div class="g-top">
+          <span class="g-live"><i></i>LIVE · <b id="gClock">--:--</b></span>
+          <span class="g-index" id="gIndex">01 / 08</span>
+        </div>
+        <div class="g-stage">
+          <strong class="greet-word" id="greetWord">Vanakkam</strong>
+          <span class="greet-script" id="greetScript">வணக்கம்</span>
+        </div>
+        <div class="g-foot">
+          <span class="greet-sub" id="greetSub">Tamil · Madurai</span>
+          <span class="g-hint">Tap to cycle →</span>
+        </div>
+        <div class="g-progress"><i id="gBar"></i></div>
       </button>
 
       <div class="h-card views-card">
@@ -119,20 +111,7 @@
 </section>
 
 <footer id="contact" class="sec foot">
-  <div class="foot-head">
-    <h2 class="big split">Let’s build something significant.</h2>
-    <div class="foot-card fade">
-      <div class="fc-status"><i class="fc-dot"></i>Open for Internships &amp; Collaborations</div>
-      <div class="fc-grid">
-        <div><span>Local time</span><b id="istClock">--:-- IST</b></div>
-        <div><span>Based in</span><b>Madurai, IN</b></div>
-      </div>
-      <button type="button" class="fc-copy" id="copyMailBtn">
-        <span>ajaypandiyarajann@gmail.com</span>
-        <em id="copyState">Copy</em>
-      </button>
-    </div>
-  </div>
+  <h2 class="big split">Let’s build something significant.</h2>
   <div class="two">
     <div class="fade">
       <p>Open to new projects, ideas and opportunities.</p>
