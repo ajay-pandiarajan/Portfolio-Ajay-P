@@ -25,14 +25,42 @@
 
 <main>
 <section id="hero" class="hero">
-  <p class="hero-meta">Embedded Systems · IoT · VLSI — Madurai, India</p>
+  <p class="hero-meta">Electronics and Communication Engineer — Madurai, India</p>
   <h1 class="split">Building smart hardware &amp; connected systems.</h1>
   <div class="hero-row">
-    <p class="hero-bio">ECE pre-final year student at Mepco Schlenk Engineering College, building a foundation in digital design, Verilog/VHDL and microcontroller-based projects.</p>
-    <div class="pf"><div class="pf-in"><img src="profilee.jpeg" alt="Ajay P" onerror="this.closest('.pf').style.display='none'"><i class="pf-shut"></i></div></div>
-    <div class="hero-links">
-      <a href="Resumee22.pdf" target="_blank" class="mag btn">View resume</a>
-      <a href="#contact" data-go class="mag btn ghost">Get in touch</a>
+    <div class="hero-left">
+      <p class="hero-bio">ECE pre-final year student at Mepco Schlenk Engineering College, building a foundation in digital design, Verilog/VHDL and microcontroller-based projects.</p>
+      <div class="hero-links">
+        <a href="Resumee22.pdf" target="_blank" class="mag btn">View resume</a>
+        <a href="#contact" data-go class="mag btn ghost">Get in touch</a>
+      </div>
+    </div>
+
+    <div class="pf">
+      <div class="pf-in">
+        <img src="profilee.jpeg" alt="Ajay P" onerror="this.closest('.pf').style.display='none'">
+        <i class="pf-shut"></i>
+      </div>
+    </div>
+
+    <div class="hero-widgets">
+      <button type="button" class="h-card greet-card" id="greetBtn" title="Click to switch language">
+        <span class="h-label">Greeting · Tap to switch</span>
+        <strong class="greet-word" id="greetWord">Vanakkam</strong>
+        <span class="greet-sub" id="greetSub">Tamil · Madurai</span>
+      </button>
+
+      <div class="h-card views-card">
+        <div class="v-top">
+          <span class="h-label">Portfolio views</span>
+          <strong class="v-num" id="viewCount">1,248</strong>
+        </div>
+        <svg class="spark" viewBox="0 0 180 44" fill="none" aria-hidden="true">
+          <path class="spark-area" d="M2 38 L28 32 L54 35 L82 22 L112 25 L142 12 L178 6 L178 44 L2 44 Z"/>
+          <path class="spark-line" d="M2 38 L28 32 L54 35 L82 22 L112 25 L142 12 L178 6"/>
+          <circle class="spark-dot" cx="178" cy="6" r="3.5"/>
+        </svg>
+      </div>
     </div>
   </div>
   <div class="stats"><div><b data-count="3">0</b>Projects</div><div><b data-count="22">0</b>Certificates</div><div><b data-count="8.04">0</b>CGPA</div></div>
@@ -72,7 +100,20 @@
 </section>
 
 <footer id="contact" class="sec foot">
-  <h2 class="big split">Let’s build something significant.</h2>
+  <div class="foot-head">
+    <h2 class="big split">Let’s build something significant.</h2>
+    <div class="foot-card fade">
+      <div class="fc-status"><i class="fc-dot"></i>Open for Internships &amp; Collaborations</div>
+      <div class="fc-grid">
+        <div><span>Local time</span><b id="istClock">--:-- IST</b></div>
+        <div><span>Based in</span><b>Madurai, IN</b></div>
+      </div>
+      <button type="button" class="fc-copy" id="copyMailBtn">
+        <span>ajaypandiyarajann@gmail.com</span>
+        <em id="copyState">Copy</em>
+      </button>
+    </div>
+  </div>
   <div class="two">
     <div class="fade">
       <p>Open to new projects, ideas and opportunities.</p>
@@ -98,3 +139,4 @@
 <script src="script.js"></script>
 </body>
 </html>
+
