@@ -72,3 +72,23 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 .pf-shut{position:absolute;inset:0;background:var(--acc);transform-origin:top;will-change:transform}
 .qw{display:inline-block;opacity:.14;will-change:transform,opacity;color:color-mix(in srgb,var(--acc) calc(var(--f,0)*100%),var(--ink))}
 .quote cite{opacity:.6}
+
+/* ---------- Vision / Mission cards ---------- */
+.vm{display:grid;grid-template-columns:1fr 1fr;gap:2vw;perspective:1200px}
+.vm-in{--mx:50%;--my:30%;--rx:0deg;--ry:0deg;position:relative;height:100%;overflow:hidden;padding:clamp(24px,3.2vw,52px);border:1px solid var(--line);border-radius:20px;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out,border-color .4s,background .4s}
+.vm-in::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(circle clamp(180px,24vw,320px) at var(--mx) var(--my),color-mix(in srgb,var(--acc) 24%,transparent),transparent 70%)}
+.vm-in::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.vm-in.hot,.vm-in.on{border-color:var(--acc)}
+.vm-in.hot::before,.vm-in.on::before{opacity:1}
+.vm-in.hot::after,.vm-in.on::after{transform:scaleX(1)}
+.vm-in>*{position:relative;z-index:1}
+.vm-n{display:block;color:var(--mute);font-size:.9rem;margin-bottom:clamp(2rem,6vw,5rem);transition:color .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.vm-in h3{font-size:clamp(2rem,4vw,3.6rem);font-weight:600;margin-bottom:1.2rem;transition:color .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.vm-in p{color:var(--mute);max-width:46ch;transition:color .4s}
+.vm-in.hot .vm-n,.vm-in.on .vm-n{color:var(--acc);transform:translateZ(30px)}
+.vm-in.hot h3,.vm-in.on h3{color:var(--acc);transform:translateZ(40px)}
+.vm-in.hot p,.vm-in.on p{color:var(--ink)}
+@media(max-width:800px){.vm{grid-template-columns:1fr;gap:16px}.vm-n{margin-bottom:2rem}}
+@media(prefers-reduced-motion:reduce){.vm-in{transform:none!important}}
