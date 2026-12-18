@@ -68,11 +68,6 @@ function initScroll(){
     gsap.fromTo(im,{scale:1.35},{scale:1,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:w,start:'top 88%'}});
     gsap.fromTo(im,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:w,scrub:true}}); // parallax
   });
-  const cv=$('.cover');
-  if(cv)gsap.timeline({scrollTrigger:{trigger:cv,start:'top top',end:'+=130%',scrub:1,pin:true,anticipatePin:1}})
-    .fromTo('.cover-img',{clipPath:'inset(18% 30% 18% 30% round 16px)'},{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'none'},0)
-    .fromTo('.cover-img img',{scale:1.5},{scale:1,ease:'none'},0)
-    .fromTo('.cover-cap',{opacity:0,y:60},{opacity:1,y:0,ease:'none'},.55);
   $$('.fade').forEach(el=>gsap.from(el,{y:50,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
   $$('.split').forEach(el=>{if(!el.closest('.hero'))revealSplit(el)});
   $$('.title').forEach(t=>gsap.from(t,{clipPath:'inset(0 0 100% 0)',y:40,duration:1,ease:'power4.out',scrollTrigger:{trigger:t,start:'top 88%'}}));
@@ -91,6 +86,15 @@ gsap.timeline({onComplete:()=>{$('.loader').remove();lenis.start()}})
     revealSplit($('.hero h1'));
     gsap.from('.hero-meta,.hero-bio,.hero-links,.stats',{y:30,opacity:0,duration:1,stagger:.12,delay:.5,ease:'power3.out'});
     gsap.from('.bar',{y:-40,opacity:0,duration:1,delay:.6});
+    const pf=$('.pf-in');
+    if(pf){gsap.timeline({delay:.7,defaults:{ease:'expo.out'}})
+      .from(pf,{y:140,rotate:5,opacity:0,duration:1.5})
+      .from($('img',pf),{scale:1.45,duration:1.8},0)
+      .to('.pf-shut',{scaleY:0,duration:1.2,ease:'expo.inOut'},.25);
+      if(matchMedia('(pointer:fine)').matches){
+        const rx=gsap.quickTo(pf,'rotationX',{duration:.7,ease:'power3'}),ry=gsap.quickTo(pf,'rotationY',{duration:.7,ease:'power3'}),box=pf.parentNode;
+        box.addEventListener('mousemove',e=>{const r=box.getBoundingClientRect();ry(((e.clientX-r.left)/r.width-.5)*14);rx(-((e.clientY-r.top)/r.height-.5)*14)});
+        box.addEventListener('mouseleave',()=>{rx(0);ry(0)})}}
     initScroll();ScrollTrigger.refresh();
   },'-=.6');
 
@@ -138,4 +142,24 @@ if(matchMedia('(pointer:fine)').matches){
    if(on){const boost=1+Math.min(Math.abs(vel),6);
      cols.forEach(o=>{o.k+=(o.t-o.k)*.1;o.pos=((o.pos+o.dir*base*boost*o.k*dt)%o.h+o.h)%o.h;o.el.style.transform=`translate3d(0,${-o.pos}px,0)`})}
    requestAnimationFrame(tick)})(last);
+})();
+
+/* ---------- QUOTE: scroll-filled words + cursor-reactive lift ---------- */
+(()=>{const q=$('.quote');if(!q)return;
+ const cite=$('cite',q).outerHTML,words=q.childNodes[0].textContent.trim().split(/\s+/);
+ q.innerHTML=words.map(w=>`<span class="qw">${w}</span>`).join(' ')+cite;
+ const ws=$$('.qw',q).map(el=>({el,y:0,s:1,f:0,ty:0,ts:1,tf:0}));
+ gsap.to(ws.map(w=>w.el),{opacity:1,stagger:.12,ease:'none',scrollTrigger:{trigger:q,start:'top 80%',end:'bottom 45%',scrub:true}});
+ if(!matchMedia('(pointer:fine)').matches)return;
+ let run=false;
+ const step=()=>{let moving=false;
+   ws.forEach(w=>{w.y+=(w.ty-w.y)*.14;w.s+=(w.ts-w.s)*.14;w.f+=(w.tf-w.f)*.14;
+     if(Math.abs(w.ty-w.y)>.05||Math.abs(w.tf-w.f)>.01)moving=true;
+     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(3)})`;w.el.style.setProperty('--f',w.f.toFixed(3))});
+   run=moving;if(moving)requestAnimationFrame(step)};
+ const kick=()=>{if(!run){run=true;requestAnimationFrame(step)}};
+ q.addEventListener('mousemove',e=>{const r=q.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+   ws.forEach(w=>{const d=Math.hypot(mx-(w.el.offsetLeft+w.el.offsetWidth/2),my-(w.el.offsetTop+w.el.offsetHeight/2)),f=Math.max(0,1-d/240);
+     w.tf=f;w.ty=-f*22;w.ts=1+f*.16});kick()});
+ q.addEventListener('mouseleave',()=>{ws.forEach(w=>{w.tf=0;w.ty=0;w.ts=1});kick()});
 })();
