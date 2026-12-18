@@ -37,6 +37,9 @@ projects.forEach(p=>plist.insertAdjacentHTML('beforeend',`<a class="proj fade" h
 const clist=$('.clist');
 certs.forEach(([img,pdf,t,s])=>clist.insertAdjacentHTML('beforeend',`<a class="proj fade" href="${enc(pdf||img)}" target="_blank" rel="noopener"><span>${s}</span><h3>${t}</h3><span class="go">Show certificate</span></a>`));
 
+/* auto-update the Projects / Certificates counters from the lists above */
+{const sb=$$('.stats b');if(sb[0])sb[0].dataset.count=projects.length;if(sb[1])sb[1].dataset.count=certs.length}
+
 /* ---------- THEME ---------- */
 const root=document.documentElement;
 if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))root.classList.add('dark');
@@ -112,7 +115,7 @@ $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
 if(matchMedia('(pointer:fine)').matches){
   const cx=gsap.quickTo('.cursor','x',{duration:.25}),cy=gsap.quickTo('.cursor','y',{duration:.25});
   addEventListener('mousemove',e=>{cx(e.clientX);cy(e.clientY)});
-  $$('a,button,.proj,.cert').forEach(el=>{
+  $$('a,button,.proj,.cert,.vm-in').forEach(el=>{
     el.addEventListener('mouseenter',()=>gsap.to('.cursor',{scale:3.2,duration:.3}));
     el.addEventListener('mouseleave',()=>gsap.to('.cursor',{scale:1,duration:.3}));
   });
@@ -162,4 +165,18 @@ if(matchMedia('(pointer:fine)').matches){
    ws.forEach(w=>{const d=Math.hypot(mx-(w.el.offsetLeft+w.el.offsetWidth/2),my-(w.el.offsetTop+w.el.offsetHeight/2)),f=Math.max(0,1-d/240);
      w.tf=f;w.ty=-f*22;w.ts=1+f*.16});kick()});
  q.addEventListener('mouseleave',()=>{ws.forEach(w=>{w.tf=0;w.ty=0;w.ts=1});kick()});
+})();
+
+/* ---------- VISION / MISSION: cursor spotlight + 3D tilt (touch: lights up when in view) ---------- */
+(()=>{const cards=$$('.vm-in');if(!cards.length)return;
+ const fine=matchMedia('(pointer:fine)').matches;
+ cards.forEach(c=>{
+  const move=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');
+    if(fine&&!reduce){c.style.setProperty('--ry',((x/r.width-.5)*10).toFixed(2)+'deg');c.style.setProperty('--rx',(-(y/r.height-.5)*10).toFixed(2)+'deg')}};
+  c.addEventListener('pointerenter',e=>{c.classList.add('hot');move(e)});
+  c.addEventListener('pointermove',move);
+  c.addEventListener('pointerleave',()=>{c.classList.remove('hot');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+ });
+ if(!fine){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.55});cards.forEach(c=>io.observe(c))}
 })();
