@@ -37,10 +37,10 @@ projects.forEach(p=>plist.insertAdjacentHTML('beforeend',`<a class="proj fade" h
 const clist=$('.clist');
 /* group an issuer into a filter chip (add a keyword here for new issuers; anything else goes to "Other") */
 const grp=s=>/NPTEL/i.test(s)?'NPTEL':/Infosys/i.test(s)?'Infosys':/HP LIFE/i.test(s)?'HP LIFE':/Edupyramids/i.test(s)?'Edupyramids':/SSI/i.test(s)?'SSI':/IEEE/i.test(s)?'IEEE':'Other';
-certs.forEach(([img,pdf,t,s])=>clist.insertAdjacentHTML('beforeend',`<a class="proj fade" href="${enc(pdf||img)}" target="_blank" rel="noopener" data-img="${enc(img)}" data-g="${grp(s)}" data-q="${(t+' '+s).toLowerCase()}"><img class="cthumb" src="${enc(img)}" alt="" loading="lazy"><span>${s}</span><h3>${t}</h3><span class="go">Show certificate</span></a>`));
+certs.forEach(([img,pdf,t,s],i)=>clist.insertAdjacentHTML('beforeend',`<a class="crow" href="${enc(pdf||img)}" target="_blank" rel="noopener" data-img="${enc(img)}" data-g="${grp(s)}" data-q="${(t+' '+s).toLowerCase()}"><img class="cthumb" src="${enc(img)}" alt="" loading="lazy"><span class="cn">${String(i+1).padStart(2,'0')}</span><h3>${t}</h3><span class="ci">${s}</span><i class="ca" aria-hidden="true">↗</i></a>`));
 
 /* ---------- CERTIFICATES: filter chips + live search ---------- */
-(()=>{const rows=$$('.proj',clist);if(!rows.length)return;
+(()=>{const rows=$$('.crow',clist);if(!rows.length)return;
  const groups=[...new Set(certs.map(c=>grp(c[3])))],count=g=>rows.filter(a=>a.dataset.g===g).length;
  clist.insertAdjacentHTML('beforebegin',`<div class="cbar"><div class="cchips">${['All',...groups].map((g,i)=>`<button type="button" class="cchip${i?'':' on'}" data-g="${g}" aria-pressed="${i?'false':'true'}">${g}<i>${g==='All'?rows.length:count(g)}</i></button>`).join('')}</div><input class="csearch" type="search" placeholder="Search certificates…" aria-label="Search certificates"><p class="cmeta">Showing ${rows.length} of ${rows.length}</p></div>`);
  clist.insertAdjacentHTML('afterend','<p class="cnone" hidden>No certificates match your search.</p>');
@@ -48,7 +48,8 @@ certs.forEach(([img,pdf,t,s])=>clist.insertAdjacentHTML('beforeend',`<a class="p
  const apply=()=>{const shown=[];
   rows.forEach(a=>{const ok=(g==='All'||a.dataset.g===g)&&a.dataset.q.includes(q);a.style.display=ok?'':'none';if(ok)shown.push(a)});
   meta.textContent=`Showing ${shown.length} of ${rows.length}`;none.hidden=shown.length>0;
-  if(shown.length)gsap.fromTo(shown,{y:24,opacity:0},{y:0,opacity:1,duration:reduce?.01:.5,stagger:reduce?0:.035,ease:'power3.out',overwrite:true});
+  shown.forEach(a=>a.dataset.in=1);
+  if(shown.length)gsap.fromTo(shown,{y:24,opacity:0},{y:0,opacity:1,duration:reduce?.01:.5,stagger:reduce?0:.035,ease:'power3.out',overwrite:true,clearProps:'opacity,transform'});
   ScrollTrigger.refresh()};
  box.addEventListener('click',e=>{const b=e.target.closest('.cchip');if(!b)return;g=b.dataset.g;
   $$('.cchip',box).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});apply()});
@@ -90,6 +91,10 @@ function initScroll(){
     gsap.fromTo(im,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:w,scrub:true}}); // parallax
   });
   $$('.fade').forEach(el=>gsap.from(el,{y:50,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
+  const crows=$$('.crow').filter(r=>!r.dataset.in);
+  if(crows.length){gsap.set(crows,{opacity:0,y:40});
+    ScrollTrigger.batch(crows,{start:'top 94%',once:true,onEnter:b=>{b=b.filter(r=>!r.dataset.in);b.forEach(r=>r.dataset.in=1);
+      gsap.fromTo(b,{y:40,opacity:0},{y:0,opacity:1,duration:.9,stagger:.06,ease:'power3.out',overwrite:true,clearProps:'opacity,transform'})}})}
   $$('.split').forEach(el=>{if(!el.closest('.hero'))revealSplit(el)});
   $$('.title').forEach(t=>gsap.from(t,{clipPath:'inset(0 0 100% 0)',y:40,duration:1,ease:'power4.out',scrollTrigger:{trigger:t,start:'top 88%'}}));
   $$('[data-count]').forEach(n=>{const v=+n.dataset.count,o={x:0};
@@ -210,7 +215,7 @@ if(matchMedia('(pointer:fine)').matches){
   return[x,Math.min(Math.max(e.clientY-h/2,16),innerHeight-h-16)]};
  list.addEventListener('mouseenter',e=>{const[x,y]=pos(e);gsap.set(box,{x,y});lx=e.clientX;gsap.to(box,{opacity:1,scale:1,duration:.4,ease:'power3.out',overwrite:'auto'})});
  list.addEventListener('mousemove',e=>{const[x,y]=pos(e);qx(x);qy(y);qr(gsap.utils.clamp(-8,8,(e.clientX-lx)*.4));lx=e.clientX});
- list.addEventListener('mouseover',e=>{const a=e.target.closest('.proj');if(a&&a.dataset.img!==im.dataset.cur){im.dataset.cur=a.dataset.img;im.src=a.dataset.img}});
+ list.addEventListener('mouseover',e=>{const a=e.target.closest('.crow');if(a&&a.dataset.img!==im.dataset.cur){im.dataset.cur=a.dataset.img;im.src=a.dataset.img}});
  list.addEventListener('mouseleave',()=>{gsap.to(box,{opacity:0,scale:.85,duration:.3,ease:'power3.in',overwrite:'auto'});qr(0)});
 })();
 /* ---------- HERO: Multilingual Greeting Card (responsive + interactive) ---------- */
@@ -382,29 +387,32 @@ if(matchMedia('(pointer:fine)').matches){
      w.el.style.setProperty('--f',Math.min(1,f).toFixed(3))})})(t0);
 })();
 
-/* ---------- EDUCATION: timeline rail, expandable cards, score rings ---------- */
-(()=>{const cards=$$('.edu-card');if(!cards.length)return;
- const rail=$('.edu-rail i');
- if(rail)gsap.fromTo(rail,{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:{trigger:'.edu',start:'top 70%',end:'bottom 65%',scrub:.4}});
- const C=2*Math.PI*34;
- cards.forEach(c=>{
-  const head=$('.edu-head',c),more=$('.edu-more',c),chips=$$('.edu-chips li',c),rf=$('.rf',c),num=$('[data-val]',c);
-  const pct=+c.dataset.pct,v=+num.dataset.val,dec=+num.dataset.dec;
-  rf.style.strokeDasharray=C;rf.style.strokeDashoffset=C;num.textContent=(0).toFixed(dec);
-  const setOpen=(open,instant)=>{
-    c.classList.toggle('open',open);head.setAttribute('aria-expanded',open);
-    gsap.killTweensOf(more);
-    gsap.to(more,{height:open?'auto':0,duration:instant||reduce?0:.6,ease:'power3.inOut',onComplete:()=>{if(!instant)ScrollTrigger.refresh()}});
-    if(open&&!instant&&!reduce)gsap.fromTo(chips,{y:16,opacity:0},{y:0,opacity:1,duration:.5,stagger:.05,delay:.15,ease:'power3.out',overwrite:true});
-  };
-  setOpen(c.classList.contains('open'),true);
-  head.addEventListener('click',()=>setOpen(!c.classList.contains('open')));
-  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();
-    c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
-  ScrollTrigger.create({trigger:c,start:'top 85%',once:true,onEnter:()=>{
-    const d=reduce?.01:1.6,o={x:0};
-    gsap.to(rf,{strokeDashoffset:C*(1-pct),duration:d,ease:'power3.out'});
-    gsap.to(o,{x:v,duration:d,ease:'power2.out',onUpdate:()=>num.textContent=o.x.toFixed(dec)});
-  }});
+/* ---------- MENU: macOS-style frosted list (replaces the top nav) ---------- */
+(()=>{const btn=$('.menu-btn'),menu=$('#menu'),scrim=$('.menu-scrim');if(!btn||!menu)return;
+ const links=$$('a',menu),hl=$('.menu-hl',menu);let isOpen=false;
+ const clearHl=()=>{links.forEach(l=>l.classList.remove('hov'));gsap.to(hl,{opacity:0,duration:.25,overwrite:true})};
+ const moveHl=a=>{links.forEach(l=>l.classList.toggle('hov',l===a));
+  const y=a.offsetTop,h=a.offsetHeight;
+  if(+gsap.getProperty(hl,'opacity')<.05)gsap.set(hl,{y,height:h});
+  gsap.to(hl,{y,height:h,opacity:1,duration:reduce?0:.32,ease:'power3.out',overwrite:true})};
+ const setOpen=v=>{isOpen=v;btn.setAttribute('aria-expanded',v);btn.setAttribute('aria-label',v?'Close menu':'Open menu');
+  menu.classList.toggle('open',v);scrim.classList.toggle('open',v);if(!v)clearHl()};
+ btn.addEventListener('click',()=>setOpen(!isOpen));
+ scrim.addEventListener('click',()=>setOpen(false));
+ links.forEach(a=>{
+  a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')moveHl(a)});
+  a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))moveHl(a)});
+  a.addEventListener('click',()=>setOpen(false));
  });
+ menu.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!menu.contains(document.activeElement))clearHl()});
+ menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget))clearHl()});
+ addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&isOpen){setOpen(false);btn.focus()}
+  if(isOpen&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();
+   const i=links.indexOf(document.activeElement),d=e.key==='ArrowDown'?1:-1;
+   links[(i<0?(d>0?0:links.length-1):(i+d+links.length)%links.length)].focus()}
+ });
+ /* mark the section currently in view */
+ links.forEach(l=>{const s=document.getElementById(l.getAttribute('href').slice(1));if(!s)return;
+  ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 55%',onToggle:t=>l.classList.toggle('cur',t.isActive)})});
 })();
