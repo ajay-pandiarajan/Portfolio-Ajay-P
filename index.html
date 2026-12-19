@@ -16,12 +16,23 @@
 
 <header class="bar">
   <a href="#hero" class="logo" data-go>Ajay P</a>
-  <nav>
-    <a href="#about" data-go>About</a><a href="#education" data-go>Education</a><a href="#skills" data-go>Skills</a>
-    <a href="#projects" data-go>Projects</a><a href="#achievements" data-go>Certificates</a><a href="#contact" data-go>Contact</a>
-  </nav>
-  <button class="theme" aria-label="Toggle theme"></button>
+  <div class="bar-r">
+    <button class="theme" aria-label="Toggle theme"></button>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  </div>
 </header>
+
+<div class="menu-scrim"></div>
+<nav class="menu" id="menu" aria-label="Main menu">
+  <i class="menu-hl" aria-hidden="true"></i>
+  <a href="#hero" data-go style="--i:0"><em>(01)</em><span>Home</span></a>
+  <a href="#about" data-go style="--i:1"><em>(02)</em><span>About</span></a>
+  <a href="#education" data-go style="--i:2"><em>(03)</em><span>Education</span></a>
+  <a href="#skills" data-go style="--i:3"><em>(04)</em><span>Skills</span></a>
+  <a href="#projects" data-go style="--i:4"><em>(05)</em><span>Projects</span></a>
+  <a href="#achievements" data-go style="--i:5"><em>(06)</em><span>Certificates</span></a>
+  <a href="#contact" data-go style="--i:6"><em>(07)</em><span>Contact</span></a>
+</nav>
 
 <main>
 <section id="hero" class="hero">
@@ -91,34 +102,23 @@
 <section id="education" class="sec">
   <h2 class="title">Education</h2>
   <div class="edu">
-    <div class="edu-rail" aria-hidden="true"><i></i></div>
-
-    <article class="edu-card fade open" data-pct="0.804">
-      <i class="edu-dot" aria-hidden="true"></i>
-      <button type="button" class="edu-head" aria-expanded="true" aria-controls="edu1">
-        <span class="edu-date">Sep 2024 – Present<em class="edu-now">Ongoing</em></span>
-        <span class="edu-main"><h3>Mepco Schlenk Engineering College</h3><p>B.E. Electronics and Communication Engineering</p></span>
-        <span class="edu-score"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="rt" cx="40" cy="40" r="34"/><circle class="rf" cx="40" cy="40" r="34"/></svg><span class="edu-val"><b data-val="8.04" data-dec="2">8.04</b><small>CGPA</small></span></span>
-        <span class="edu-plus" aria-hidden="true"></span>
-      </button>
-      <div class="edu-more" id="edu1"><div class="edu-inner">
-        <p class="edu-lab">Subjects &amp; tools</p>
-        <ul class="edu-chips"><li>C</li><li>C++ (Data Structures)</li><li>Python</li><li>Java</li><li>MATLAB</li><li>IoT</li><li>VLSI design</li></ul>
-      </div></div>
+    <article class="edu-row fade">
+      <span class="edu-date">Sep 2024 – Present</span>
+      <div class="edu-main">
+        <h3>Mepco Schlenk Engineering College</h3>
+        <p>B.E. Electronics and Communication Engineering</p>
+        <p class="edu-sub">C · C++ (Data Structures) · Python · Java · MATLAB · IoT · VLSI design</p>
+      </div>
+      <p class="edu-score"><b>8.04</b><small>CGPA</small></p>
     </article>
-
-    <article class="edu-card fade" data-pct="0.8766">
-      <i class="edu-dot" aria-hidden="true"></i>
-      <button type="button" class="edu-head" aria-expanded="false" aria-controls="edu2">
-        <span class="edu-date">Jun 2019 – May 2023</span>
-        <span class="edu-main"><h3>TVS Matriculation Higher Secondary School</h3><p>Biology–Mathematics</p></span>
-        <span class="edu-score"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="rt" cx="40" cy="40" r="34"/><circle class="rf" cx="40" cy="40" r="34"/></svg><span class="edu-val"><b data-val="87.66" data-dec="2">87.66</b><small>PERCENT</small></span></span>
-        <span class="edu-plus" aria-hidden="true"></span>
-      </button>
-      <div class="edu-more" id="edu2"><div class="edu-inner">
-        <p class="edu-lab">Stream &amp; activities</p>
-        <ul class="edu-chips"><li>Biology–Mathematics</li><li>Basketball</li><li>Athletics</li></ul>
-      </div></div>
+    <article class="edu-row fade">
+      <span class="edu-date">Jun 2019 – May 2023</span>
+      <div class="edu-main">
+        <h3>TVS Matriculation Higher Secondary School</h3>
+        <p>Biology–Mathematics</p>
+        <p class="edu-sub">Basketball · Athletics</p>
+      </div>
+      <p class="edu-score"><b>87.66</b><small>PERCENT</small></p>
     </article>
   </div>
 </section>
@@ -135,17 +135,24 @@
 
 <section id="achievements" class="sec">
   <h2 class="title">Achievements &amp; certificates</h2>
-  <div class="plist clist"></div>
+  <div class="clist"></div>
 </section>
 
 <footer id="contact" class="sec foot">
   <h2 class="big split">Let’s build something significant.</h2>
+  <div class="socials fade">
+    <p class="soc-label">Get in touch</p>
+    <div class="soc-cloud">
+      <a class="pill mag" href="https://github.com/ajay-pandiarajan" target="_blank" rel="noopener"><span class="pn">01</span><span class="pt">GitHub</span><i class="pa" aria-hidden="true">↗</i></a>
+      <a class="pill mag" href="https://www.linkedin.com/in/ajay-pandiarajan-329163377/" target="_blank" rel="noopener"><span class="pn">02</span><span class="pt">LinkedIn</span><i class="pa" aria-hidden="true">↗</i></a>
+      <a class="pill mag" href="mailto:ajaypandiyarajann@gmail.com"><span class="pn">03</span><span class="pt">Email</span><i class="pa" aria-hidden="true">↗</i></a>
+    </div>
+  </div>
   <div class="two">
     <div class="fade">
       <p>Open to new projects, ideas and opportunities.</p>
       <p><a href="mailto:ajaypandiyarajann@gmail.com">ajaypandiyarajann@gmail.com</a></p>
       <p>+91 9342819646</p><p>Madurai, Tamil Nadu, India</p>
-      <p class="soc"><a href="https://github.com/ajay-pandiarajan" target="_blank">GitHub</a><a href="https://www.linkedin.com/in/ajay-pandiarajan-329163377/" target="_blank">LinkedIn</a></p>
     </div>
     <form action="https://api.web3forms.com/submit" method="POST" class="fade">
       <input type="hidden" name="access_key" value="b0762f4c-54a1-47c8-b086-d4bdcc65ff9e">
