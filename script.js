@@ -79,7 +79,7 @@ $$('.split').forEach(el=>{
     else el.append(n);
   });
 });
-const revealSplit=(el,delay=0)=>gsap.from($$('.w',el),{yPercent:110,rotate:4,duration:1.1,ease:'power4.out',stagger:.05,delay,scrollTrigger:el.closest('.hero')?undefined:{trigger:el,start:'top 85%'}});
+const revealSplit=(el,delay=0)=>gsap.from($$('.w',el),{yPercent:110,rotate:4,duration:1.1,ease:'power4.out',stagger:.05,delay,onComplete:()=>el.classList.add('ready'),scrollTrigger:el.closest('.hero')?undefined:{trigger:el,start:'top 85%'}});
 
 /* ---------- SCROLL ANIMATIONS ---------- */
 function initScroll(){
@@ -354,4 +354,57 @@ if(matchMedia('(pointer:fine)').matches){
       peeledCount = 0;
     }
   });
+})();
+
+
+/* ---------- HERO HEADING: cursor-reactive words, idle wave, tap ripple ---------- */
+(()=>{const h=$('.hero h1');if(!h)return;
+ const ws=$$(':scope>span',h).map(el=>({el,f:0,y:0,s:1,b:0}));if(!ws.length)return;
+ let px=0,py=0,near=false,vis=true,fs=16;const t0=performance.now();
+ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(h);
+ const measure=()=>fs=parseFloat(getComputedStyle(h).fontSize)||16;measure();addEventListener('resize',measure);
+ const info=()=>ws.map(w=>{const r=w.el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+ addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;px=e.clientX;py=e.clientY;
+   const r=h.getBoundingClientRect(),m=120;near=px>r.left-m&&px<r.right+m&&py>r.top-m&&py<r.bottom+m});
+ document.documentElement.addEventListener('mouseleave',()=>near=false);
+ h.addEventListener('pointerdown',e=>{const c=info(),rad=h.getBoundingClientRect().width*.35;
+   ws.forEach((w,i)=>{w.b=Math.max(0,1-Math.hypot(e.clientX-c[i][0],e.clientY-c[i][1])/rad)*1.15})});
+ (function frame(now){requestAnimationFrame(frame);
+   if(!vis||!h.classList.contains('ready'))return;
+   const t=(now-t0)/1000,c=near?info():null,rad=Math.max(180,h.getBoundingClientRect().width*.24);
+   ws.forEach((w,i)=>{let f=0;
+     if(near)f=Math.max(0,1-Math.hypot(px-c[i][0],py-c[i][1])/rad);
+     else if(!reduce)f=Math.pow(Math.max(0,Math.sin(t*1.5-i*.95)),3)*.55;
+     w.b*=.92;f=Math.max(f,w.b);
+     const ty=-f*fs*.09,ts=1+f*.06;
+     w.y+=(ty-w.y)*.16;w.s+=(ts-w.s)*.16;
+     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(4)})`;
+     w.el.style.setProperty('--f',Math.min(1,f).toFixed(3))})})(t0);
+})();
+
+/* ---------- EDUCATION: timeline rail, expandable cards, score rings ---------- */
+(()=>{const cards=$$('.edu-card');if(!cards.length)return;
+ const rail=$('.edu-rail i');
+ if(rail)gsap.fromTo(rail,{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:{trigger:'.edu',start:'top 70%',end:'bottom 65%',scrub:.4}});
+ const C=2*Math.PI*34;
+ cards.forEach(c=>{
+  const head=$('.edu-head',c),more=$('.edu-more',c),chips=$$('.edu-chips li',c),rf=$('.rf',c),num=$('[data-val]',c);
+  const pct=+c.dataset.pct,v=+num.dataset.val,dec=+num.dataset.dec;
+  rf.style.strokeDasharray=C;rf.style.strokeDashoffset=C;num.textContent=(0).toFixed(dec);
+  const setOpen=(open,instant)=>{
+    c.classList.toggle('open',open);head.setAttribute('aria-expanded',open);
+    gsap.killTweensOf(more);
+    gsap.to(more,{height:open?'auto':0,duration:instant||reduce?0:.6,ease:'power3.inOut',onComplete:()=>{if(!instant)ScrollTrigger.refresh()}});
+    if(open&&!instant&&!reduce)gsap.fromTo(chips,{y:16,opacity:0},{y:0,opacity:1,duration:.5,stagger:.05,delay:.15,ease:'power3.out',overwrite:true});
+  };
+  setOpen(c.classList.contains('open'),true);
+  head.addEventListener('click',()=>setOpen(!c.classList.contains('open')));
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+  ScrollTrigger.create({trigger:c,start:'top 85%',once:true,onEnter:()=>{
+    const d=reduce?.01:1.6,o={x:0};
+    gsap.to(rf,{strokeDashoffset:C*(1-pct),duration:d,ease:'power3.out'});
+    gsap.to(o,{x:v,duration:d,ease:'power2.out',onUpdate:()=>num.textContent=o.x.toFixed(dec)});
+  }});
+ });
 })();
