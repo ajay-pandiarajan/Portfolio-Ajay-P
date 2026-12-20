@@ -7,7 +7,8 @@ const enc=f=>encodeURI(f);
 const projects=[
  {img:'img.png',pdf:'Design of Electronic Voting Machine.pdf',cat:'Basic IoT hardware',t:'Basic Electronic Voting Machine',d:'A basic EVM built using CD4026 decade counters that count votes triggered by clock pulses and display the running tally on 7-segment LED displays in real time.',tags:'CD4026 · 7-segment display · IoT'},
  {img:'img3.png',pdf:'Fingerprint based Electronic Voting Machine.pdf',cat:'Fingerprint based EVM',t:'Biometric Voting System',d:'A fingerprint-based EVM using an Arduino, an RM307 fingerprint sensor for voter authentication, and an LCD showing real-time vote counts and voter status after each cast.',tags:'Arduino · RM307 · Embedded systems'},
- {img:'imag3.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'}];
+ {img:'imag3.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex - a simple solution.',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'}];
+
 // image | pdf (blank = image opens) | title | issuer
 const certs=`nptell2.png||Introduction to Industry 4.0 & IIoT|NPTEL — Elite (60%)
 nptell1.jpeg||Introduction to Internet of Things|NPTEL — Elite (81%)
