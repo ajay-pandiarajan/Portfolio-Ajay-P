@@ -31,99 +31,89 @@ cedu.png||C certification|Edupyramids
 pythone.png||Python certification|Edupyramids
 scilab.png||SciLab certification|Edupyramids`.split('\n').map(l=>l.split('|'));
 
-/* ---------- GALLERY: infinite, draggable image wall + "view all" overlay (projects + certificates) ---------- */
-const pad2=n=>String(n).padStart(2,'0'),pad3=n=>String(n).padStart(3,'0');
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const RATIO=.75; /* every frame is 4:3; images are cropped (object-fit:cover) so all look the same size */
+/* ---------- LISTS: minimal text rows -> hover preview -> click opens the item full-screen ---------- */
+const FINE=matchMedia('(pointer:fine)').matches;
+const pad2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-/* full-screen grid of everything, opens with a circular wipe from the button */
-function makeAll(items,label){
- const el=document.createElement('div');el.className='all';el.setAttribute('role','dialog');el.setAttribute('aria-label','All '+label);el.setAttribute('data-lenis-prevent','');
- el.innerHTML=`<div class="all-head"><div><h3>All ${label}</h3><span>${items.length} items</span></div><button type="button" class="all-x" aria-label="Close"><i></i><i></i></button></div>`+
-  `<div class="all-grid">${items.map((it,i)=>`<a class="ac" href="${enc(it.href)}" target="_blank" rel="noopener"><span class="ac-img"><img src="${enc(it.img)}" alt="" loading="lazy" draggable="false"></span><span class="ac-meta"><em>${pad2(i+1)}</em><b>${esc(it.t)}</b><small>${esc(it.s)}</small></span></a>`).join('')}</div>`;
+/* full-screen viewer: opens with a circular wipe from the click point; arrows / swipe / keys to browse, click image to zoom */
+function makeViewer(items,kind){
+ const total=items.length,el=document.createElement('div');
+ el.className='vw';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',kind);el.setAttribute('data-lenis-prevent','');
+ el.innerHTML=`<div class="vw-head"><span class="vw-count"><b>01</b> / ${pad2(total)}</span><button type="button" class="vw-x" aria-label="Close"><i></i><i></i></button></div>`+
+  `<div class="vw-body"><div class="vw-fig"><img class="vw-img" alt="" draggable="false"><iframe class="vw-pdf" title="Document"></iframe></div>`+
+  `<div class="vw-info"><span class="vw-sub"></span><h3 class="vw-t"></h3><p class="vw-d"></p><p class="vw-tags"></p>`+
+  `<div class="vw-act"><a class="btn vw-open" target="_blank" rel="noopener"></a><p class="vw-hint">${FINE?'← → to browse · click image to zoom · Esc to close':'Swipe to browse · tap image to zoom'}</p>`+
+  `<div class="vw-nav"><button type="button" class="vw-prev" aria-label="Previous">←</button><button type="button" class="vw-next" aria-label="Next">→</button></div></div></div></div>`;
  document.body.append(el);
- let isOpen=false,tl=null,ox=0,oy=0,from=null;
- const cards=$$('.ac',el),head=$('.all-head',el),xb=$('.all-x',el);
- const open=(x,y,trigger)=>{if(isOpen)return;isOpen=true;ox=x;oy=y;from=trigger;
-  lenis.stop();el.scrollTop=0;if(tl)tl.kill();
+ const q=s=>$(s,el),cnt=q('.vw-count b'),fig=q('.vw-fig'),img=q('.vw-img'),pdf=q('.vw-pdf'),sub=q('.vw-sub'),ttl=q('.vw-t'),dsc=q('.vw-d'),tg=q('.vw-tags'),opn=q('.vw-open'),
+  xb=q('.vw-x'),pv=q('.vw-prev'),nx=q('.vw-next'),head=q('.vw-head'),info=q('.vw-info');
+ let isOpen=false,cur=0,tl=null,ox=0,oy=0,from=null,zoom=false;
+ const origin=e=>{const r=fig.getBoundingClientRect();img.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`};
+ const setZoom=(v,e)=>{zoom=v;fig.classList.toggle('zoom',v);if(v&&e)origin(e)};
+ const show=(i,dir)=>{cur=i;const it=items[i];setZoom(false);
+  cnt.textContent=pad2(i+1);sub.textContent=it.s;ttl.textContent=it.t;
+  dsc.textContent=it.d||'';dsc.hidden=!it.d;tg.textContent=it.tags||'';tg.hidden=!it.tags;
+  opn.href=enc(it.href);opn.textContent=it.pdf?'Open PDF ↗':'View full image ↗';
+  const emb=!!it.pdf&&FINE&&innerWidth>900;                       /* desktop: the PDF itself opens inside the viewer */
+  fig.classList.toggle('pdf',emb);img.alt=it.t;
+  if(emb){pdf.src=enc(it.href)+'#toolbar=0&navpanes=0';img.removeAttribute('src')}else{pdf.src='about:blank';img.src=enc(it.img)}
+  if(!reduce&&dir){
+   gsap.fromTo(emb?pdf:img,{x:dir*70,opacity:0},{x:0,opacity:1,duration:.7,ease:'power3.out',overwrite:true});
+   gsap.fromTo([sub,ttl,dsc,tg],{y:18,opacity:0},{y:0,opacity:1,duration:.55,stagger:.05,ease:'power3.out',overwrite:true,clearProps:'transform,opacity'})}
+  if(!emb)new Image().src=enc(items[(i+1)%total].img)};
+ const open=(i,x,y,trigger)=>{if(isOpen)return;isOpen=true;ox=x;oy=y;from=trigger;
+  lenis.stop();el.scrollTop=0;show(i,0);if(tl)tl.kill();
   const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+40;
   gsap.set(el,{visibility:'visible',clipPath:`circle(0px at ${x}px ${y}px)`});
-  gsap.set(cards,{y:60,opacity:0});gsap.set(head,{y:-20,opacity:0});
+  gsap.set([fig,info],{y:50,opacity:0});gsap.set(head,{y:-20,opacity:0});
   tl=gsap.timeline()
    .to(el,{clipPath:`circle(${R}px at ${x}px ${y}px)`,duration:reduce?.01:.95,ease:'power4.inOut'})
    .to(head,{y:0,opacity:1,duration:.6,ease:'power3.out'},'-=.55')
-   .to(cards,{y:0,opacity:1,duration:.8,stagger:.05,ease:'power3.out',clearProps:'transform,opacity'},'-=.5');
+   .to([fig,info],{y:0,opacity:1,duration:.85,stagger:.1,ease:'power3.out',clearProps:'transform,opacity'},'-=.5');
   xb.focus({preventScroll:true})};
- const close=()=>{if(!isOpen)return;isOpen=false;if(tl)tl.kill();
-  tl=gsap.timeline({onComplete:()=>{gsap.set(el,{visibility:'hidden'});lenis.start();if(from)from.focus({preventScroll:true})}})
-   .to(cards,{y:30,opacity:0,duration:.3,stagger:{each:.012,from:'end'},ease:'power2.in'})
+ const close=()=>{if(!isOpen)return;isOpen=false;setZoom(false);if(tl)tl.kill();
+  tl=gsap.timeline({onComplete:()=>{gsap.set(el,{visibility:'hidden'});pdf.src='about:blank';lenis.start();if(from)from.focus({preventScroll:true})}})
+   .to([fig,info],{y:30,opacity:0,duration:.3,stagger:.04,ease:'power2.in'})
    .to(el,{clipPath:`circle(0px at ${ox}px ${oy}px)`,duration:reduce?.01:.8,ease:'power4.inOut'},'-=.1')};
- xb.addEventListener('click',close);
- addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)close()});
- return{open,close};
+ const go=d=>{if(isOpen)show((cur+d+total)%total,d)};
+ xb.addEventListener('click',close);pv.addEventListener('click',()=>go(-1));nx.addEventListener('click',()=>go(1));
+ /* image: tap/click = zoom, swipe = next / previous, zoomed + mouse = pan */
+ let sx=0,sy=0,dn=false;
+ fig.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;dn=true;sx=e.clientX;sy=e.clientY});
+ fig.addEventListener('pointermove',e=>{if(zoom&&e.pointerType==='mouse')origin(e)});
+ fig.addEventListener('pointerup',e=>{if(!dn)return;dn=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(!zoom&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?1:-1);return}
+  if(Math.abs(dx)<8&&Math.abs(dy)<8)setZoom(!zoom,e)});
+ fig.addEventListener('pointercancel',()=>dn=false);
+ addEventListener('keydown',e=>{if(!isOpen)return;
+  if(e.key==='Escape')close();
+  else if(e.key==='ArrowRight')go(1);
+  else if(e.key==='ArrowLeft')go(-1);
+  else if(e.key==='Tab'){const f=[xb,pv,nx,opn],i=f.indexOf(document.activeElement);
+   if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+   else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+ return{open};
 }
 
-function makeGallery(root,items,label){
- if(!root||!items.length)return;
- const n=items.length,fine=matchMedia('(pointer:fine)').matches;
- const reps=Math.max(1,Math.ceil(3600/(n*264))),N=n*reps;
- root.classList.add('gal');
- const cells=Array.from({length:N},(_,k)=>{const it=items[k%n];
-  return `<a class="gi" href="${enc(it.href)}" target="_blank" rel="noopener" aria-label="${esc(it.t)}"><img src="${enc(it.img)}" alt="" draggable="false" loading="lazy"></a>`}).join('');
- root.innerHTML=`<div class="gal-stage"><div class="gal-track">${cells}</div></div>`+
-  `<div class="gal-ui"><span class="gal-count"><b>001</b><small>${pad3(n)}</small></span>`+
-  `<button type="button" class="gal-all"><span>View all ${n} ${label}</span><i aria-hidden="true">↗</i></button>`+
-  `<div class="gal-meta"><span class="gal-sub"></span><h3 class="gal-title"></h3></div></div>`+
-  `<span class="gal-view" aria-hidden="true"><span>View</span></span>`;
- const stage=$('.gal-stage',root),els=$$('.gi',root),imgs=els.map(a=>$('img',a)),cEl=$('.gal-count b',root),sub=$('.gal-sub',root),ttl=$('.gal-title',root),view=$('.gal-view',root),allBtn=$('.gal-all',root);
- const all=makeAll(items,label);
- allBtn.addEventListener('click',()=>{const r=allBtn.getBoundingClientRect();all.open(r.left+r.width/2,r.top+r.height/2,allBtn)});
- let W=0,iw=0,step=0,total=0,tx=0,x=0,vx=0,sk=0,sv=0,down=false,hov=false,vis=true,cur=-1,actK=-1,moved=0,lx=0;
- const gap=22;
- /* responsive frame size: big on phones, smaller share of the width on large screens */
- const measure=()=>{W=root.clientWidth;const share=W<560?.74:W<900?.5:.34;iw=Math.max(200,Math.min(580,W*share));step=iw+gap;total=step*N;
-  root.style.setProperty('--iw',iw+'px');root.style.setProperty('--ih',(iw*RATIO)+'px')};
- measure();addEventListener('resize',measure);
- new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(root);
- ScrollTrigger.create({trigger:root,onUpdate:s=>sv=s.getVelocity()});
- /* the whole wall opens up (inset frame -> full bleed) as it scrolls into view */
- if(!reduce)gsap.fromTo(root,{clipPath:'inset(7% 5% 7% 5% round 28px)'},{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:root,start:'top 92%',end:'top 38%',scrub:.7}});
- const setActive=i=>{cur=i;const it=items[i];cEl.textContent=pad3(i+1);sub.textContent=it.s;ttl.textContent=it.t;
-  if(!reduce)gsap.fromTo([sub,ttl],{y:16,opacity:0},{y:0,opacity:1,duration:.5,stagger:.05,ease:'power3.out',overwrite:true})};
- let last=performance.now();
- const frame=now=>{requestAnimationFrame(frame);
-  const dt=Math.min(now-last,50)/1000;last=now;if(!vis)return;
-  if(!down){tx+=vx;vx*=.94;if(Math.abs(vx)<.02)vx=0;if(!reduce)tx+=(hov?10:44)*dt}
-  const x0=x;x+=(tx-x)*(1-Math.exp(-dt*(down?18:7)));      /* eased follow = smooth motion */
-  const spd=(x-x0)/Math.max(dt,.001)+sv*.04;sv*=.9;
-  sk+=((reduce?0:Math.max(-8,Math.min(8,-spd/80)))-sk)*.12;
-  let best=0,bd=1e9;
-  for(let k=0;k<N;k++){
-   const px=((k*step-x+step*2)%total+total)%total-step*2,cx=px+iw/2,rel=(cx-W/2)/(W/2),ar=Math.min(1,Math.abs(rel)),d=Math.abs(cx-W/2);
-   if(d<bd){bd=d;best=k}
-   els[k].style.transform=`perspective(1100px) translate3d(${px.toFixed(1)}px,0,0) rotateY(${(-rel*10).toFixed(2)}deg) skewX(${sk.toFixed(2)}deg) scale(${(1.05-ar*.08).toFixed(3)})`;
-   imgs[k].style.transform=`translate3d(${(-Math.max(-1.3,Math.min(1.3,rel))*iw*.08).toFixed(1)}px,0,0)`;   /* parallax inside the frame */
-  }
-  if(best!==actK){if(els[actK])els[actK].classList.remove('act');els[best].classList.add('act');actK=best;if(best%n!==cur)setActive(best%n)}
- };
- requestAnimationFrame(frame);
- stage.addEventListener('dragstart',e=>e.preventDefault());
- stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;down=true;moved=0;lx=e.clientX;vx=0;root.classList.add('drag');view.classList.remove('show')});
- addEventListener('pointermove',e=>{if(!down)return;const d=e.clientX-lx;lx=e.clientX;moved+=Math.abs(d);tx-=d;vx=-d});
- const up=()=>{if(!down)return;down=false;root.classList.remove('drag')};
- addEventListener('pointerup',up);addEventListener('pointercancel',up);
- stage.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagation()}},true);
- stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();tx+=e.deltaX}},{passive:false});
- root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hov=true});
- root.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hov=false});
- if(fine){const qx=gsap.quickTo(view,'x',{duration:.35,ease:'power3'}),qy=gsap.quickTo(view,'y',{duration:.35,ease:'power3'});
-  gsap.set(view,{xPercent:-50,yPercent:-50});
-  root.addEventListener('pointermove',e=>{const r=root.getBoundingClientRect();qx(e.clientX-r.left);qy(e.clientY-r.top)});
-  stage.addEventListener('pointerover',e=>view.classList.toggle('show',!!e.target.closest('.gi')&&!down));
-  stage.addEventListener('pointerleave',()=>view.classList.remove('show'))}
+/* minimal text list: hover = row lights up + label slides in, click / tap = opens it full-screen */
+function makeList(host,items,kind,big,label){
+ if(!host||!items.length)return;
+ host.classList.add('lst');if(big)host.classList.add('big');
+ const rows=items.map((it,i)=>`<li class="fade"><a class="lr" href="${enc(it.href)}" target="_blank" rel="noopener" data-i="${i}"><em class="lr-n">${pad2(i+1)}</em><span class="lr-t">${esc(it.t)}</span><span class="lr-s">${esc(it.s)}</span><span class="lr-a" aria-hidden="true"><span class="lr-l">${label}</span><i>↗</i></span></a></li>`).join('');
+ host.innerHTML=`<p class="lst-hint"><span>${items.length} ${kind}</span><span>${FINE?'Click a title to open':'Tap a title to open'}</span></p><ul class="lst-ul">${rows}</ul>`;
+ const vw=makeViewer(items,kind);
+ host.addEventListener('click',e=>{const a=e.target.closest('.lr');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();const r=a.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
+  vw.open(+a.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,a)});
+ if(!FINE)return;
+ /* cursor spotlight inside the row */
+ $$('.lr',host).forEach(a=>a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+  const r=a.getBoundingClientRect();a.style.setProperty('--mx',(e.clientX-r.left)+'px');a.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 }
-makeGallery($('#projGal'),projects.map(p=>({img:p.img,href:p.pdf,t:p.t,s:p.cat})),'projects');
-makeGallery($('#certGal'),certs.map(([img,pdf,t,s])=>({img,href:pdf||img,t,s})),'certificates');
+makeList($('#projList'),projects.map(p=>({img:p.img,href:p.pdf,pdf:!!p.pdf,t:p.t,s:p.cat,d:p.d,tags:p.tags})),'projects',true,'Show report');
+makeList($('#certList'),certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),'certificates',false,'View certificate');
 
 /* auto-update the Projects / Certificates counters from the lists above */
 {const sb=$$('.stats b');if(sb[0])sb[0].dataset.count=projects.length;if(sb[1])sb[1].dataset.count=certs.length}
@@ -203,7 +193,7 @@ $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
 if(matchMedia('(pointer:fine)').matches){
   const cx=gsap.quickTo('.cursor','x',{duration:.25}),cy=gsap.quickTo('.cursor','y',{duration:.25});
   addEventListener('mousemove',e=>{cx(e.clientX);cy(e.clientY)});
-  $$('a:not(.gi),button,.cert,.vm-in').forEach(el=>{
+  $$('a:not(.lr),button,.cert,.vm-in').forEach(el=>{
     el.addEventListener('mouseenter',()=>gsap.to('.cursor',{scale:3.2,duration:.3}));
     el.addEventListener('mouseleave',()=>gsap.to('.cursor',{scale:1,duration:.3}));
   });
@@ -467,3 +457,7 @@ if(matchMedia('(pointer:fine)').matches){
  links.forEach(l=>{const s=document.getElementById(l.getAttribute('href').slice(1));if(!s)return;
   ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 55%',onToggle:t=>l.classList.toggle('cur',t.isActive)})});
 })();
+
+/* ---------- FOOTER: social tiles follow the pointer with a soft glow ---------- */
+$$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();
+  a.style.setProperty('--mx',(e.clientX-r.left)+'px');a.style.setProperty('--my',(e.clientY-r.top)+'px')}));
