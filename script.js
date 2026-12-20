@@ -7,8 +7,8 @@ const enc=f=>encodeURI(f);
 const projects=[
  {img:'img.png',pdf:'Design of Electronic Voting Machine.pdf',cat:'Basic IoT hardware',t:'Basic Electronic Voting Machine',d:'A basic EVM built using CD4026 decade counters that count votes triggered by clock pulses and display the running tally on 7-segment LED displays in real time.',tags:'CD4026 · 7-segment display · IoT'},
  {img:'img3.png',pdf:'Fingerprint based Electronic Voting Machine.pdf',cat:'Fingerprint based EVM',t:'Biometric Voting System',d:'A fingerprint-based EVM using an Arduino, an RM307 fingerprint sensor for voter authentication, and an LCD showing real-time vote counts and voter status after each cast.',tags:'Arduino · RM307 · Embedded systems'},
- {img:'imag3.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex - a simple solution.',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'}];
-
+ {img:'imag3.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'},
+ {img:'blinkpulse.png',pdf:'blink.pdf',cat:'On-device computer vision',t:'BlinkPulse — Drowsiness Monitoring Web App',d:'A privacy-first, browser-based drowsiness and eye-blink monitor. MediaPipe Face Landmarker tracks 478 facial landmarks, with a 3-second auto-calibrated Eye Aspect Ratio, blink rate, PERCLOS and an alertness index. Drowsiness triggers an audio, vibration and visual alert, plus an optional Arduino/ESP32 buzzer over the Web Serial API. Documented as an IEEE-format paper.',tags:'MediaPipe · EAR · PERCLOS · Web Serial · ESP32',label:'Show IEEE paper',btn:'Open IEEE paper ↗'}];
 // image | pdf (blank = image opens) | title | issuer
 const certs=`nptell2.png||Introduction to Industry 4.0 & IIoT|NPTEL — Elite (60%)
 nptell1.jpeg||Introduction to Internet of Things|NPTEL — Elite (81%)
@@ -51,14 +51,15 @@ function makeViewer(items,kind){
  const q=s=>$(s,el),cnt=q('.vw-count b'),fig=q('.vw-fig'),img=q('.vw-img'),pdf=q('.vw-pdf'),sub=q('.vw-sub'),ttl=q('.vw-t'),dsc=q('.vw-d'),tg=q('.vw-tags'),opn=q('.vw-open'),
   xb=q('.vw-x'),pv=q('.vw-prev'),nx=q('.vw-next'),head=q('.vw-head'),info=q('.vw-info');
  let isOpen=false,cur=0,tl=null,ox=0,oy=0,from=null,zoom=false;
+ img.addEventListener('error',()=>{if(img.getAttribute('src'))fig.classList.add('noimg')});
  const origin=e=>{const r=fig.getBoundingClientRect();img.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`};
  const setZoom=(v,e)=>{zoom=v;fig.classList.toggle('zoom',v);if(v&&e)origin(e)};
  const show=(i,dir)=>{cur=i;const it=items[i];setZoom(false);
   cnt.textContent=pad2(i+1);sub.textContent=it.s;ttl.textContent=it.t;
   dsc.textContent=it.d||'';dsc.hidden=!it.d;tg.textContent=it.tags||'';tg.hidden=!it.tags;
-  opn.href=enc(it.href);opn.textContent=it.pdf?'Open PDF ↗':'View full image ↗';
+  opn.href=enc(it.href);opn.textContent=it.btn||(it.pdf?'Open PDF ↗':'View full image ↗');
   const emb=!!it.pdf&&FINE&&innerWidth>900;                       /* desktop: the PDF itself opens inside the viewer */
-  fig.classList.toggle('pdf',emb);img.alt=it.t;
+  fig.classList.toggle('pdf',emb);fig.classList.remove('noimg');img.alt=it.t;
   if(emb){pdf.src=enc(it.href)+'#toolbar=0&navpanes=0';img.removeAttribute('src')}else{pdf.src='about:blank';img.src=enc(it.img)}
   if(!reduce&&dir){
    gsap.fromTo(emb?pdf:img,{x:dir*70,opacity:0},{x:0,opacity:1,duration:.7,ease:'power3.out',overwrite:true});
@@ -102,7 +103,7 @@ function makeViewer(items,kind){
 function makeList(host,items,kind,big,label){
  if(!host||!items.length)return;
  host.classList.add('lst');if(big)host.classList.add('big');
- const rows=items.map((it,i)=>`<li class="fade"><a class="lr" href="${enc(it.href)}" target="_blank" rel="noopener" data-i="${i}"><em class="lr-n">${pad2(i+1)}</em><span class="lr-t">${esc(it.t)}</span><span class="lr-s">${esc(it.s)}</span><span class="lr-a" aria-hidden="true"><span class="lr-l">${label}</span><i>↗</i></span></a></li>`).join('');
+ const rows=items.map((it,i)=>`<li class="fade"><a class="lr" href="${enc(it.href)}" target="_blank" rel="noopener" data-i="${i}"><em class="lr-n">${pad2(i+1)}</em><span class="lr-t">${esc(it.t)}</span><span class="lr-s">${esc(it.s)}</span><span class="lr-a" aria-hidden="true"><span class="lr-l">${esc(it.label||label)}</span><i>↗</i></span></a></li>`).join('');
  host.innerHTML=`<p class="lst-hint"><span>${items.length} ${kind}</span><span>${FINE?'Click a title to open':'Tap a title to open'}</span></p><ul class="lst-ul">${rows}</ul>`;
  const vw=makeViewer(items,kind);
  host.addEventListener('click',e=>{const a=e.target.closest('.lr');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -113,7 +114,7 @@ function makeList(host,items,kind,big,label){
  $$('.lr',host).forEach(a=>a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
   const r=a.getBoundingClientRect();a.style.setProperty('--mx',(e.clientX-r.left)+'px');a.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 }
-makeList($('#projList'),projects.map(p=>({img:p.img,href:p.pdf,pdf:!!p.pdf,t:p.t,s:p.cat,d:p.d,tags:p.tags})),'projects',true,'Show report');
+makeList($('#projList'),projects.map(p=>({img:p.img,href:p.pdf,pdf:!!p.pdf,t:p.t,s:p.cat,d:p.d,tags:p.tags,label:p.label,btn:p.btn})),'projects',true,'Show report');
 makeList($('#certList'),certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),'certificates',false,'View certificate');
 
 /* auto-update the Projects / Certificates counters from the lists above */
@@ -462,3 +463,15 @@ if(matchMedia('(pointer:fine)').matches){
 /* ---------- FOOTER: social tiles follow the pointer with a soft glow ---------- */
 $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();
   a.style.setProperty('--mx',(e.clientX-r.left)+'px');a.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+/* ---------- EDUCATION: hover spotlight, click / Enter to expand the subjects ---------- */
+(()=>{const rows=$$('.edu-row');if(!rows.length)return;
+ const set=(r,v)=>{r.classList.toggle('open',v);$('.edu-b',r).setAttribute('aria-expanded',v);setTimeout(()=>ScrollTrigger.refresh(),620)};
+ rows.forEach((r,i)=>{const b=$('.edu-b',r);
+  $$('.edu-chips li',r).forEach((li,k)=>li.style.setProperty('--k',k));
+  if(i===0)r.classList.add('open'),b.setAttribute('aria-expanded','true');
+  b.addEventListener('click',()=>set(r,!r.classList.contains('open')));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}});
+  b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const q=b.getBoundingClientRect();
+   b.style.setProperty('--mx',(e.clientX-q.left)+'px');b.style.setProperty('--my',(e.clientY-q.top)+'px')})});
+})();
