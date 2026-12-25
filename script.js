@@ -9,7 +9,7 @@ const projects=[
  {img:'fpevm.png',pdf:'Fingerprint based Electronic Voting Machine.pdf',cat:'Fingerprint based EVM',t:'Biometric Voting System',d:'A fingerprint-based EVM using an Arduino, an RM307 fingerprint sensor for voter authentication, and an LCD showing real-time vote counts and voter status after each cast.',tags:'Arduino · RM307 · Embedded systems'},
  {img:'tas.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex - a simple solution.',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'},
  {img:'bpwa.png',pdf:'blinkk.pdf',cat:'On-device computer vision',t:'BlinkPulse — Drowsiness Monitoring Web App',d:'A privacy-first, browser-based drowsiness and eye-blink monitor. MediaPipe Face Landmarker tracks 478 facial landmarks, with a 3-second auto-calibrated Eye Aspect Ratio, blink rate, PERCLOS and an alertness index. Drowsiness triggers an audio, vibration and visual alert, plus an optional Arduino/ESP32 buzzer over the Web Serial API. Documented as an IEEE-format paper.',tags:'MediaPipe · EAR · PERCLOS · Web Serial · ESP32',label:'Show IEEE paper',btn:'Open IEEE paper ↗'},
- {img:'bai.png',pdf:'',cat:'Structural computer vision',t:'BridgeSight AI',d:'An intelligent bridge crack detection and structural surface monitoring system. Designed to analyse concrete surfaces using computer vision and deep learning to identify micro-cracks, surface spalling and structural anomalies early, enabling proactive infrastructure maintenance.',tags:'Computer vision · Deep learning · Python · OpenCV · Structural monitoring',label:'now working',btn:'Available soon'}
+ {img:'bai.png',pdf:'',cat:'Structural computer vision',t:'BridgeGuard AI',d:'An intelligent bridge crack detection and structural surface monitoring system. Designed to analyse concrete surfaces using computer vision and deep learning to identify micro-cracks, surface spalling and structural anomalies early, enabling proactive infrastructure maintenance.',tags:'Computer vision · Deep learning · Python · OpenCV · Structural monitoring',label:'In progress',btn:'Available soon'}
 ];
 // image | pdf (blank = image opens) | title | issuer
 const certs=`nptell2.png||Introduction to Industry 4.0 & IIoT|NPTEL — Elite (60%)
@@ -59,7 +59,7 @@ function makeViewer(items,kind){
  const show=(i,dir)=>{cur=i;const it=items[i];setZoom(false);
   cnt.textContent=pad2(i+1);sub.textContent=it.s;ttl.textContent=it.t;
   dsc.textContent=it.d||'';dsc.hidden=!it.d;tg.textContent=it.tags||'';tg.hidden=!it.tags;
-  opn.href=enc(it.href);opn.textContent=it.btn||(it.pdf?'Open PDF ↗':'View full image ↗');
+  if(it.href)opn.href=enc(it.href);else opn.removeAttribute('href');opn.textContent=it.btn||(it.pdf?'Open PDF ↗':'View full image ↗');
   const emb=kind!=='projects'&&!!it.pdf&&FINE&&innerWidth>900;  /* projects show their image; certificate PDFs open inside the viewer */
   fig.classList.toggle('pdf',emb);fig.classList.remove('noimg');img.alt=it.t;
   if(emb){pdf.src=enc(it.href)+'#toolbar=0&navpanes=0';img.removeAttribute('src')}else{pdf.src='about:blank';img.src=enc(it.img)}
@@ -95,7 +95,7 @@ function makeViewer(items,kind){
   if(e.key==='Escape')close();
   else if(e.key==='ArrowRight')go(1);
   else if(e.key==='ArrowLeft')go(-1);
-  else if(e.key==='Tab'){const f=[xb,pv,nx,opn],i=f.indexOf(document.activeElement);
+  else if(e.key==='Tab'){const f=[xb,opn,pv,nx].filter(x=>x.tagName==='BUTTON'||x.hasAttribute('href')),i=f.indexOf(document.activeElement);
    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
    else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
  return{open};
@@ -147,18 +147,12 @@ const revealSplit=(el,delay=0)=>gsap.from($$('.w',el),{yPercent:110,rotate:4,dur
 
 /* ---------- SCROLL ANIMATIONS ---------- */
 function initScroll(){
-  $$('.reveal-img').forEach(w=>{
-    const im=$('img',w);
-    gsap.to(w,{clipPath:'inset(0 0 0% 0)',duration:1.3,ease:'power4.inOut',scrollTrigger:{trigger:w,start:'top 88%'}});
-    gsap.fromTo(im,{scale:1.35},{scale:1,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:w,start:'top 88%'}});
-    gsap.fromTo(im,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:w,scrub:true}}); // parallax
-  });
   $$('.fade').forEach(el=>gsap.from(el,{y:50,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
   $$('.split').forEach(el=>{if(!el.closest('.hero'))revealSplit(el)});
   $$('.title').forEach(t=>gsap.from(t,{clipPath:'inset(0 0 100% 0)',y:40,duration:1,ease:'power4.out',scrollTrigger:{trigger:t,start:'top 88%'}}));
   $$('[data-count]').forEach(n=>{const v=+n.dataset.count,o={x:0};
     gsap.to(o,{x:v,duration:2,ease:'power2.out',scrollTrigger:{trigger:n,start:'top 95%'},onUpdate:()=>n.textContent=v%1?o.x.toFixed(2):Math.round(o.x)})});
-  gsap.to('.marquee div',{x:()=>0,scrollTrigger:{trigger:'.marquee',scrub:.5,onUpdate:s=>gsap.to('.marquee',{skewX:gsap.utils.clamp(-6,6,s.getVelocity()/-400),duration:.3,overwrite:true})}});
+  ScrollTrigger.create({trigger:'.marquee',scrub:.5,onUpdate:s=>gsap.to('.marquee',{skewX:gsap.utils.clamp(-6,6,s.getVelocity()/-400),duration:.3,overwrite:true})});
 }
 
 /* ---------- PRELOADER → HERO INTRO ---------- */
@@ -197,7 +191,7 @@ $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
 if(matchMedia('(pointer:fine)').matches){
   const cx=gsap.quickTo('.cursor','x',{duration:.25}),cy=gsap.quickTo('.cursor','y',{duration:.25});
   addEventListener('mousemove',e=>{cx(e.clientX);cy(e.clientY)});
-  $$('a:not(.lr),button,.cert,.vm-in').forEach(el=>{
+  $$('a:not(.lr),button,.vm-in').forEach(el=>{
     el.addEventListener('mouseenter',()=>gsap.to('.cursor',{scale:3.2,duration:.3}));
     el.addEventListener('mouseleave',()=>gsap.to('.cursor',{scale:1,duration:.3}));
   });
@@ -213,12 +207,15 @@ if(matchMedia('(pointer:fine)').matches){
  ['C','Advanced'],['C++','Advanced'],['Python','Advanced'],['Java','Intermediate'],['C++ DSA','Intermediate'],
  ['VLSI design','Focus'],['Verilog','HDL'],['VHDL','HDL'],['IoT','Focus'],['MATLAB','Tool']];
  const wrap=$('.skcols');if(!wrap)return;
- const cols=[0,1,2].map(i=>{const items=S.filter((_,k)=>k%3===i).map(([n,l])=>`<div class="skc"><span>${l}</span><b>${n}</b></div>`).join('');
+ const mq=matchMedia('(max-width:800px)');let cols=[];
+ const build=()=>{const n=mq.matches?2:3;wrap.innerHTML='';
+  cols=[...Array(n).keys()].map(i=>{const items=S.filter((_,k)=>k%n===i).map(([t,l],k)=>`<div class="skc${k%3===1?' tall':''}"><span>${l}</span><b>${t}</b></div>`).join('');
    const c=document.createElement('div');c.className='skcol';c.innerHTML=`<div class="skin">${items.repeat(3)}</div>`;wrap.append(c);
    const o={el:$('.skin',c),dir:i%2?-1:1,pos:0,h:1,k:1,t:1};
-   c.onmouseenter=()=>o.t=.12;c.onmouseleave=()=>o.t=1;return o});
- const measure=()=>cols.forEach(o=>{o.h=o.el.offsetHeight/3;if(!o.pos)o.pos=o.dir<0?o.h-1:0});
- measure();addEventListener('resize',measure);addEventListener('load',measure);document.fonts&&document.fonts.ready.then(measure);
+   c.onmouseenter=()=>o.t=.12;c.onmouseleave=()=>o.t=1;return o})};
+ build();
+ const measure=()=>cols.forEach(o=>{o.h=(o.el.offsetHeight+20)/3;if(!o.pos)o.pos=o.dir<0?o.h-1:0});
+ measure();mq.addEventListener('change',()=>{build();measure()});addEventListener('resize',measure);addEventListener('load',measure);document.fonts&&document.fonts.ready.then(measure);
  let vel=0,last=performance.now(),on=true;
  new IntersectionObserver(e=>on=e[0].isIntersecting).observe(wrap);
  ScrollTrigger.create({onUpdate:s=>vel=s.getVelocity()/200});
@@ -366,47 +363,6 @@ if(matchMedia('(pointer:fine)').matches){
   el.textContent = stored.toLocaleString('en-IN');
 })();
 
-/* ---------- FOOTER: Live IST Clock & One-Click Copy Email ---------- */
-(() => {
-  const clk = $('#istClock');
-  if (clk) {
-    const tick = () => {
-      clk.textContent = new Intl.DateTimeFormat('en-IN', {
-        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true
-      }).format(new Date()) + ' IST';
-    };
-    tick();
-    setInterval(tick, 30000);
-  }
-  const cBtn = $('#copyMailBtn'), cState = $('#copyState');
-  if (cBtn) {
-    cBtn.addEventListener('click', async () => {
-      await navigator.clipboard.writeText('ajaypandiyarajann@gmail.com');
-      cState.textContent = 'Copied!';
-      setTimeout(() => (cState.textContent = 'Copy'), 1800);
-    });
-  }
-})();
-/* ---------- HERO: Interactive Photo Stack Reveal ---------- */
-(() => {
-  const stack = $('#pfStack');
-  if (!stack) return;
-  const cards = $$('.pf-card', stack).reverse(); // top card first (slot 3 -> 0)
-  let peeledCount = 0;
-
-  stack.addEventListener('click', () => {
-    if (peeledCount < cards.length) {
-      cards[peeledCount].classList.add('peeled');
-      peeledCount++;
-    } else {
-      // All peeled -> reset stack on next click
-      cards.forEach(c => c.classList.remove('peeled'));
-      peeledCount = 0;
-    }
-  });
-})();
-
-
 /* ---------- HERO HEADING: cursor-reactive words, idle wave, tap ripple ---------- */
 (()=>{const h=$('.hero h1');if(!h)return;
  const ws=$$(':scope>span',h).map(el=>({el,f:0,y:0,s:1,b:0}));if(!ws.length)return;
@@ -476,4 +432,16 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}});
   b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const q=b.getBoundingClientRect();
    b.style.setProperty('--mx',(e.clientX-q.left)+'px');b.style.setProperty('--my',(e.clientY-q.top)+'px')})});
+})();
+
+/* ---------- PRINCIPLES: stacked cards + scroll progress line ---------- */
+(()=>{const cards=$$('.pc'),line=$('.progress');
+ const update=()=>{
+  if(line)line.style.transform=`scaleX(${clamp(scrollY/(document.documentElement.scrollHeight-innerHeight||1),0,1)})`;
+  if(reduce)return;
+  /* how far each card has slid over the ones before it */
+  const p=cards.map(c=>clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
+  cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
+ };
+ addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
 })();
