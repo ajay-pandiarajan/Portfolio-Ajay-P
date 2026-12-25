@@ -101,21 +101,6 @@ function makeViewer(items,kind){
  return{open};
 }
 
-/* minimal text list: hover = row lights up + label slides in, click / tap = opens it full-screen */
-function makeList(host,items,kind,big,label){
- if(!host||!items.length)return;
- host.classList.add('lst');if(big)host.classList.add('big');
- const rows=items.map((it,i)=>`<li class="fade"><a class="lr" href="${enc(it.href)}" target="_blank" rel="noopener" data-i="${i}"><em class="lr-n">${pad2(i+1)}</em><span class="lr-t">${esc(it.t)}</span><span class="lr-s">${esc(it.s)}</span><span class="lr-a" aria-hidden="true"><span class="lr-l">${esc(it.label||label)}</span><i>↗</i></span></a></li>`).join('');
- host.innerHTML=`<p class="lst-hint"><span>${items.length} ${kind}</span><span>${FINE?'Click a title to open':'Tap a title to open'}</span></p><ul class="lst-ul">${rows}</ul>`;
- const vw=makeViewer(items,kind);
- host.addEventListener('click',e=>{const a=e.target.closest('.lr');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  e.preventDefault();const r=a.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
-  vw.open(+a.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,a)});
- if(!FINE)return;
- /* cursor spotlight inside the row */
- $$('.lr',host).forEach(a=>a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
-  const r=a.getBoundingClientRect();a.style.setProperty('--mx',(e.clientX-r.left)+'px');a.style.setProperty('--my',(e.clientY-r.top)+'px')}));
-}
 /* ---------- PROJECTS: stacked cards; image opens the viewer, button opens the report ---------- */
 (()=>{const host=$('#projList');if(!host)return;
  const items=projects.map(p=>({img:p.img,href:p.pdf,pdf:!!p.pdf,t:p.t,s:p.cat,d:p.d,tags:p.tags,
@@ -135,7 +120,39 @@ function makeList(host,items,kind,big,label){
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
 })();
-makeList($('#certList'),certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),'certificates',false,'View certificate');
+/* ---------- CERTIFICATES: stacked cards that slide in on scroll, spine labels stay visible ---------- */
+(()=>{const host=$('#certList');if(!host)return;
+ const groups=[
+  ['NPTEL & events',s=>/NPTEL|place|GALAXY|Sanchar/.test(s),'Courses and competitions.','NPTEL exams, a paper presentation and an industrial visit.'],
+  ['Infosys Springboard',s=>/Infosys/.test(s),'Software foundations.','Java, Python, databases, data structures and software engineering.'],
+  ['Programming',s=>/SSI|Edupyramids/.test(s),'Code and tools.','C, C++, Python and SciLab training.'],
+  ['Professional',s=>/IEEE|HP LIFE/.test(s),'Beyond the circuit.','Communication, networking and critical thinking.']];
+ const items=[],html=groups.map(([name,match,head,text],g)=>{
+  const list=certs.filter(c=>match(c[3]));if(!list.length)return'';
+  const rows=list.map(([img,pdf,t,sub])=>{const i=items.push({img,href:pdf||img,pdf:!!pdf,t,s:sub})-1;
+   return`<li><button type="button" data-i="${i}"><span>${esc(t)}</span><small>${esc(sub)}</small></button></li>`}).join('');
+  return`<article class="cs-card" style="--i:${g}"><button type="button" class="cs-spine" data-g="${g}"><span>${pad2(g+1)}&ensp;${esc(name)}</span></button>
+   <div class="cs-body"><div class="cs-shot"><img src="${enc(list[0][0])}" alt="" loading="lazy"></div>
+   <div><h3>${esc(head)}</h3><p>${esc(text)}</p><ul>${rows}</ul></div></div></article>`}).join('');
+ host.innerHTML=`<div class="cs"><div class="cs-stage">${html}</div></div>`;
+ const vw=makeViewer(items,'certificates'),wrap=$('.cs',host),cards=$$('.cs-card',host),n=cards.length;
+ wrap.style.setProperty('--n',n);
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
+   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b);return}
+  const sp=e.target.closest('.cs-spine');if(sp)goTo(+sp.dataset.g)});
+ const preview=e=>{const b=e.target.closest('[data-i]');if(b)$('.cs-shot img',b.closest('.cs-card')).src=enc(items[+b.dataset.i].img)};
+ host.addEventListener('pointerover',preview);host.addEventListener('focusin',preview);
+ let st=null;
+ const goTo=g=>{if(st)lenis.scrollTo(st.start+(st.end-st.start)*g/(n-1))};
+ gsap.matchMedia().add('(min-width:901px) and (min-height:620px) and (prefers-reduced-motion:no-preference)',()=>{
+  wrap.classList.add('stack');
+  const tl=gsap.timeline({scrollTrigger:{trigger:wrap,start:'top top',end:'bottom bottom',scrub:.4}});
+  cards.slice(1).forEach(c=>tl.fromTo(c,{x:()=>wrap.offsetWidth},{x:0,ease:'none',duration:1}));
+  st=tl.scrollTrigger;
+  const focus=e=>{const c=e.target.closest('.cs-card');if(c&&e.target.matches(':focus-visible'))goTo(cards.indexOf(c))};
+  host.addEventListener('focusin',focus);
+  return()=>{wrap.classList.remove('stack');st=null;host.removeEventListener('focusin',focus)}});
+})();
 
 /* auto-update the Projects / Certificates counters from the lists above */
 {const sb=$$('.stats b');if(sb[0])sb[0].dataset.count=projects.length;if(sb[1])sb[1].dataset.count=certs.length}
