@@ -260,107 +260,27 @@ if(matchMedia('(pointer:fine)').matches){
  if(!fine){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.55});cards.forEach(c=>io.observe(c))}
 })();
 
-/* ---------- HERO: Multilingual Greeting Card (responsive + interactive) ---------- */
-(() => {
-  const btn = $('#greetBtn'); if (!btn) return;
-  const word = $('#greetWord'), script = $('#greetScript'), sub = $('#greetSub'),
-        idx = $('#gIndex'), bar = $('#gBar'), clock = $('#gClock'), hint = $('#gHint');
-  const list = [
-    ['Vanakkam',   'வணக்கம்',     'Tamil · Madurai'],
-    ['Hello',      'Welcome',     'English · Global'],
-    ['Namaste',    'नमस्ते',       'Hindi · India'],
-    ['Konnichiwa', 'こんにちは',    'Japanese · Japan'],
-    ['Bonjour',    'Bienvenue',   'French · France'],
-    ['Hola',       'Bienvenido',  'Spanish · Spain'],
-    ['Annyeong',   '안녕하세요',    'Korean · Korea'],
-    ['Namaskaram', 'നമസ്കാരം',     'Malayalam · Kerala']
-  ];
-  const fine = matchMedia('(pointer:fine)').matches;
-  const DELAY = 3200;                       // keep in sync with gFill in CSS
-  let i = 0, timer = null, busy = false, hovering = false;
+/* ---------- MOVIES + PHOTOGRAPHY ---------- */
+(()=>{
+ const films=$$('.film'),name=$('#filmName');
+ const pick=f=>{films.forEach(x=>x.classList.toggle('on',x===f));name.textContent=f?f.dataset.name:'Some of my favourites'};
+ films.forEach(f=>{f.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pick(f)});f.addEventListener('focus',()=>pick(f));f.addEventListener('click',()=>pick(f))});
+ $('.films')?.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pick(null)});
 
-  hint.textContent = fine ? 'Click to cycle →' : 'Tap to cycle →';
-
-  const pad = n => String(n).padStart(2, '0');
-  const paint = () => {
-    word.textContent = list[i][0]; script.textContent = list[i][1]; sub.textContent = list[i][2];
-    idx.textContent = `${pad(i + 1)} / ${pad(list.length)}`;
-    script.lang = ['ta','en','hi','ja','fr','es','ko','ml'][i];
-  };
-  const restartBar = () => {
-    bar.classList.remove('run', 'paused'); void bar.offsetWidth;
-    if (!reduce) { bar.classList.add('run'); if (hovering) bar.classList.add('paused'); }
-  };
-  const schedule = () => {
-    clearTimeout(timer);
-    if (reduce || hovering || document.hidden) return;
-    timer = setTimeout(() => go(1), DELAY);
-  };
-  const go = (step = 1) => {
-    if (busy) return; busy = true;
-    word.classList.add('out'); script.classList.add('out');
-    setTimeout(() => {
-      i = (i + step + list.length) % list.length; paint();
-      word.classList.remove('out'); script.classList.remove('out');
-      restartBar(); schedule(); busy = false;
-    }, reduce ? 0 : 220);
-  };
-
-  /* ripple from the exact click / tap point */
-  btn.addEventListener('click', e => {
-    if (!reduce) {
-      const r = btn.getBoundingClientRect(), d = document.createElement('span');
-      d.className = 'g-ripple';
-      const x = e.clientX ? e.clientX - r.left : r.width / 2, y = e.clientY ? e.clientY - r.top : r.height / 2;
-      d.style.cssText = `left:${x}px;top:${y}px;width:20px;height:20px`;
-      btn.append(d); setTimeout(() => d.remove(), 700);
-    }
-    go(1);
-  });
-  btn.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
-  });
-
-  /* glow follows pointer; 3D tilt on mouse only */
-  btn.addEventListener('pointermove', e => {
-    const r = btn.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    btn.style.setProperty('--mx', x + 'px'); btn.style.setProperty('--my', y + 'px');
-    if (fine && !reduce && e.pointerType === 'mouse') {
-      btn.style.setProperty('--ry', ((x / r.width - .5) * 10).toFixed(2) + 'deg');
-      btn.style.setProperty('--rx', (-(y / r.height - .5) * 10).toFixed(2) + 'deg');
-    }
-  });
-  const pause = () => { hovering = true; clearTimeout(timer); bar.classList.add('paused'); btn.classList.add('paused-ui'); };
-  const resume = () => {
-    hovering = false; bar.classList.remove('paused'); btn.classList.remove('paused-ui');
-    btn.style.setProperty('--rx', '0deg'); btn.style.setProperty('--ry', '0deg');
-    restartBar(); schedule();
-  };
-  btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause(); });
-  btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') resume(); });
-  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) pause(); });
-  btn.addEventListener('blur', resume);
-  document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : (restartBar(), schedule()));
-
-  /* live IST clock */
-  if (clock) {
-    const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
-    const tick = () => clock.textContent = fmt.format(new Date()).toUpperCase() + ' IST';
-    tick(); setInterval(tick, 15000);
-  }
-
-  paint(); restartBar(); schedule();
-})();
-
-/* ---------- HERO: Local Views Counter (replace with API if needed) ---------- */
-(() => {
-  const el = $('#viewCount');
-  if (!el) return;
-  const base = 1248;
-  const stored = Number(localStorage.getItem('pf_views') || base) + 1;
-  localStorage.setItem('pf_views', stored);
-  el.textContent = stored.toLocaleString('en-IN');
+ const box=$('.shots'),dots=$('.dots');if(!box)return;
+ const shots=$$('.shot',box);let cur=0,timer,sx=null;
+ const show=i=>{cur=(i+shots.length)%shots.length;
+  shots.forEach((s,k)=>s.classList.toggle('on',k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur))};
+ const stop=()=>clearInterval(timer),play=()=>{stop();if(!reduce)timer=setInterval(()=>show(cur+1),4000)};
+ shots.forEach((_,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Photo '+(i+1));d.onclick=()=>{show(i);play()};dots.append(d)});
+ box.addEventListener('pointerdown',e=>sx=e.clientX);
+ box.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;
+  show(cur+(Math.abs(dx)>40?(dx<0?1:-1):1));play()});
+ box.addEventListener('pointercancel',()=>sx=null);
+ box.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+ box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stop()});
+ box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')play()});
+ show(0);play();
 })();
 
 /* ---------- HERO HEADING: cursor-reactive words, idle wave, tap ripple ---------- */
