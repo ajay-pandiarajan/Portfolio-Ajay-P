@@ -60,7 +60,7 @@ function makeViewer(items,kind){
   cnt.textContent=pad2(i+1);sub.textContent=it.s;ttl.textContent=it.t;
   dsc.textContent=it.d||'';dsc.hidden=!it.d;tg.textContent=it.tags||'';tg.hidden=!it.tags;
   opn.href=enc(it.href);opn.textContent=it.btn||(it.pdf?'Open PDF ↗':'View full image ↗');
-  const emb=!!it.pdf&&FINE&&innerWidth>900;                       /* desktop: the PDF itself opens inside the viewer */
+  const emb=kind!=='projects'&&!!it.pdf&&FINE&&innerWidth>900;  /* projects show their image; certificate PDFs open inside the viewer */
   fig.classList.toggle('pdf',emb);fig.classList.remove('noimg');img.alt=it.t;
   if(emb){pdf.src=enc(it.href)+'#toolbar=0&navpanes=0';img.removeAttribute('src')}else{pdf.src='about:blank';img.src=enc(it.img)}
   if(!reduce&&dir){
