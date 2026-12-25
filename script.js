@@ -116,7 +116,25 @@ function makeList(host,items,kind,big,label){
  $$('.lr',host).forEach(a=>a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
   const r=a.getBoundingClientRect();a.style.setProperty('--mx',(e.clientX-r.left)+'px');a.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 }
-makeList($('#projList'),projects.map(p=>({img:p.img,href:p.pdf,pdf:!!p.pdf,t:p.t,s:p.cat,d:p.d,tags:p.tags,label:p.label,btn:p.btn})),'projects',true,'Show report');
+/* ---------- PROJECTS: stacked cards; image opens the viewer, button opens the report ---------- */
+(()=>{const host=$('#projList');if(!host)return;
+ const items=projects.map(p=>({img:p.img,href:p.pdf,pdf:!!p.pdf,t:p.t,s:p.cat,d:p.d,tags:p.tags,
+  btn:p.pdf?(p.btn||'View report ↗'):'Report coming soon'}));
+ host.innerHTML=items.map((it,i)=>`<article class="pj" style="--i:${i}"><div class="pj-in">
+  <div class="pj-glass">
+   <div class="pj-top"><span class="pj-n">${pad2(i+1)}</span><span class="pj-cat">${esc(it.s)}</span></div>
+   <h3>${esc(it.t)}</h3>
+   <ul class="pj-tags">${it.tags.split(' · ').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+   <p>${esc(it.d)}</p>
+   ${it.href?`<a class="pj-btn" href="${enc(it.href)}" target="_blank" rel="noopener">${esc(it.btn)}</a>`:'<span class="pj-btn off">In progress · report coming soon</span>'}
+  </div>
+  <button type="button" class="pj-shot" data-i="${i}" aria-label="Preview ${esc(it.t)}"><span>${esc(it.t)}</span><img src="${enc(it.img)}" alt="${esc(it.t)}" onerror="this.remove()"></button>
+ </div></article>`).join('');
+ const vw=makeViewer(items,'projects');
+ host.addEventListener('click',e=>{const b=e.target.closest('.pj-shot');if(!b)return;
+  const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
+  vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
+})();
 makeList($('#certList'),certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),'certificates',false,'View certificate');
 
 /* auto-update the Projects / Certificates counters from the lists above */
@@ -260,29 +278,6 @@ if(matchMedia('(pointer:fine)').matches){
  if(!fine){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.55});cards.forEach(c=>io.observe(c))}
 })();
 
-/* ---------- MOVIES + PHOTOGRAPHY ---------- */
-(()=>{
- const films=$$('.film'),name=$('#filmName');
- const pick=f=>{films.forEach(x=>x.classList.toggle('on',x===f));name.textContent=f?f.dataset.name:'Some of my favourites'};
- films.forEach(f=>{f.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pick(f)});f.addEventListener('focus',()=>pick(f));f.addEventListener('click',()=>pick(f))});
- $('.films')?.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pick(null)});
-
- const box=$('.shots'),dots=$('.dots');if(!box)return;
- const shots=$$('.shot',box);let cur=0,timer,sx=null;
- const show=i=>{cur=(i+shots.length)%shots.length;
-  shots.forEach((s,k)=>s.classList.toggle('on',k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur))};
- const stop=()=>clearInterval(timer),play=()=>{stop();if(!reduce)timer=setInterval(()=>show(cur+1),4000)};
- shots.forEach((_,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Photo '+(i+1));d.onclick=()=>{show(i);play()};dots.append(d)});
- box.addEventListener('pointerdown',e=>sx=e.clientX);
- box.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;
-  show(cur+(Math.abs(dx)>40?(dx<0?1:-1):1));play()});
- box.addEventListener('pointercancel',()=>sx=null);
- box.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
- box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stop()});
- box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')play()});
- show(0);play();
-})();
-
 /* ---------- HERO HEADING: cursor-reactive words, idle wave, tap ripple ---------- */
 (()=>{const h=$('.hero h1');if(!h)return;
  const ws=$$(':scope>span',h).map(el=>({el,f:0,y:0,s:1,b:0}));if(!ws.length)return;
@@ -310,7 +305,7 @@ if(matchMedia('(pointer:fine)').matches){
 
 /* ---------- MENU: macOS-style frosted list (replaces the top nav) ---------- */
 (()=>{const btn=$('.menu-btn'),menu=$('#menu'),scrim=$('.menu-scrim');if(!btn||!menu)return;
- const links=$$('a',menu),hl=$('.menu-hl',menu);let isOpen=false;
+ const links=$$('a',menu),dock=$$('.dock-nav a'),hl=$('.menu-hl',menu);let isOpen=false;
  const clearHl=()=>{links.forEach(l=>l.classList.remove('hov'));gsap.to(hl,{opacity:0,duration:.25,overwrite:true})};
  const moveHl=a=>{links.forEach(l=>l.classList.toggle('hov',l===a));
   const y=a.offsetTop,h=a.offsetHeight;
@@ -335,7 +330,9 @@ if(matchMedia('(pointer:fine)').matches){
  });
  /* mark the section currently in view */
  links.forEach(l=>{const s=document.getElementById(l.getAttribute('href').slice(1));if(!s)return;
-  ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 55%',onToggle:t=>l.classList.toggle('cur',t.isActive)})});
+  ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 55%',onToggle:t=>[l,...dock.filter(d=>d.getAttribute('href')===l.getAttribute('href'))].forEach(x=>x.classList.toggle('cur',t.isActive))})});
+ const clock=$('.dock-time'),fmt=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});
+ const tick=()=>clock.textContent=fmt.format(new Date());tick();setInterval(tick,10000);
 })();
 
 /* ---------- FOOTER: social tiles follow the pointer with a soft glow ---------- */
@@ -354,14 +351,20 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
    b.style.setProperty('--mx',(e.clientX-q.left)+'px');b.style.setProperty('--my',(e.clientY-q.top)+'px')})});
 })();
 
-/* ---------- PRINCIPLES: stacked cards + scroll progress line ---------- */
-(()=>{const cards=$$('.pc'),line=$('.progress');
+/* ---------- STACKED CARDS (principles + projects) + scroll progress line ---------- */
+(()=>{const stacks=[$$('.pc'),$$('.pj')],line=$('.progress');
  const update=()=>{
   if(line)line.style.transform=`scaleX(${clamp(scrollY/(document.documentElement.scrollHeight-innerHeight||1),0,1)})`;
   if(reduce)return;
-  /* how far each card has slid over the ones before it */
-  const p=cards.map(c=>clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
-  cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
+  stacks.forEach(cards=>{
+   /* how far each card has slid over the ones before it */
+   const p=cards.map(c=>clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
+   cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
+  });
  };
- addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+ /* a project card taller than the screen scrolls fully into view before it sticks */
+ const fit=()=>{stacks[1].forEach((c,i)=>{c.style.top='';const t=parseFloat(getComputedStyle(c).top);
+  c.style.top=Math.min(t,innerHeight-c.offsetHeight-12)+'px'});update()};
+ addEventListener('scroll',update,{passive:true});addEventListener('resize',fit);addEventListener('load',fit);
+ document.fonts&&document.fonts.ready.then(fit);fit();
 })();
