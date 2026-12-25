@@ -22,10 +22,22 @@
 <div class="progress" aria-hidden="true"></div>
 
 <header class="bar">
-  <a href="#hero" class="logo" data-go>Ajay P</a>
-  <div class="bar-r">
+  <div class="dock">
+    <time class="dock-time"></time>
+    <a href="#hero" class="dock-me" data-go><span class="dock-av">AP<img src="profilee.jpeg" alt="" onerror="this.remove()"></span><b>Ajay P</b></a>
+    <nav class="dock-nav" aria-label="Sections">
+      <a href="#hero" data-go>home</a>
+      <a href="#principles" data-go>principles</a>
+      <a href="#about" data-go>about</a>
+      <a href="#education" data-go>education</a>
+      <a href="#skills" data-go>skills</a>
+      <a href="#projects" data-go>projects</a>
+      <a href="#achievements" data-go>certificates</a>
+      <a href="#contact" data-go>contact</a>
+    </nav>
+    <span class="dock-loc">madurai, india</span>
     <button type="button" class="theme" aria-label="Toggle theme"></button>
-    <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
   </div>
 </header>
 
@@ -33,12 +45,12 @@
 <nav class="menu" id="menu" aria-label="Main menu">
   <i class="menu-hl" aria-hidden="true"></i>
   <a href="#hero" data-go style="--i:0"><em>(01)</em><span>Home</span></a>
-  <a href="#about" data-go style="--i:1"><em>(02)</em><span>About</span></a>
-  <a href="#education" data-go style="--i:2"><em>(03)</em><span>Education</span></a>
-  <a href="#skills" data-go style="--i:3"><em>(04)</em><span>Skills</span></a>
-  <a href="#projects" data-go style="--i:4"><em>(05)</em><span>Projects</span></a>
-  <a href="#achievements" data-go style="--i:5"><em>(06)</em><span>Certificates</span></a>
-  <a href="#principles" data-go style="--i:6"><em>(07)</em><span>Principles</span></a>
+  <a href="#principles" data-go style="--i:1"><em>(02)</em><span>Principles</span></a>
+  <a href="#about" data-go style="--i:2"><em>(03)</em><span>About</span></a>
+  <a href="#education" data-go style="--i:3"><em>(04)</em><span>Education</span></a>
+  <a href="#skills" data-go style="--i:4"><em>(05)</em><span>Skills</span></a>
+  <a href="#projects" data-go style="--i:5"><em>(06)</em><span>Projects</span></a>
+  <a href="#achievements" data-go style="--i:6"><em>(07)</em><span>Certificates</span></a>
   <a href="#contact" data-go style="--i:7"><em>(08)</em><span>Contact</span></a>
 </nav>
 
@@ -69,37 +81,24 @@
     <li tabindex="0"><time>2011 – 23</time><h3>Warm up</h3><p><span aria-hidden="true">🎨</span> Developing impeccable taste for art &amp; design</p></li>
     <li tabindex="0"><time>2024 – Present</time><h3>Engineering</h3><p><span aria-hidden="true">🎓</span> Bachelor of Engineering — ECE, Mepco Schlenk</p></li>
   </ol>
-  <div class="hobby fade">
-    <article class="hb movies">
-      <h2>I love movies</h2>
-      <p class="hb-sub" id="filmName" aria-live="polite">Some of my favourites</p>
-      <div class="films">
-        <button type="button" class="film" data-name="Virumandi"><span>Virumandi</span><img src="movies/virumandi.jpg" alt="Virumandi poster" onerror="this.remove()"></button>
-        <button type="button" class="film" data-name="Mullum Malarum"><span>Mullum Malarum</span><img src="movies/mullum-malarum.jpg" alt="Mullum Malarum poster" onerror="this.remove()"></button>
-        <button type="button" class="film" data-name="Hey Ram"><span>Hey Ram</span><img src="movies/hey-ram.jpg" alt="Hey Ram poster" onerror="this.remove()"></button>
-        <button type="button" class="film" data-name="Mahaan"><span>Mahaan</span><img src="movies/mahaan.jpg" alt="Mahaan poster" onerror="this.remove()"></button>
-        <button type="button" class="film" data-name="Mankatha"><span>Mankatha</span><img src="movies/mankatha.jpg" alt="Mankatha poster" onerror="this.remove()"></button>
-      </div>
-    </article>
-    <article class="hb photos">
-      <h2>&amp; photography</h2>
-      <div class="shots" tabindex="0" aria-label="Photo gallery, use arrow keys or swipe">
-        <div class="shot"><span>photos/1.jpg</span><img src="photos/1.jpg" alt="Photograph 1 by Ajay" draggable="false" onerror="this.remove()"></div>
-        <div class="shot"><span>photos/2.jpg</span><img src="photos/2.jpg" alt="Photograph 2 by Ajay" draggable="false" onerror="this.remove()"></div>
-        <div class="shot"><span>photos/3.jpg</span><img src="photos/3.jpg" alt="Photograph 3 by Ajay" draggable="false" onerror="this.remove()"></div>
-        <div class="shot"><span>photos/4.jpg</span><img src="photos/4.jpg" alt="Photograph 4 by Ajay" draggable="false" onerror="this.remove()"></div>
-        <div class="shot"><span>photos/5.jpg</span><img src="photos/5.jpg" alt="Photograph 5 by Ajay" draggable="false" onerror="this.remove()"></div>
-        <div class="shot"><span>photos/6.jpg</span><img src="photos/6.jpg" alt="Photograph 6 by Ajay" draggable="false" onerror="this.remove()"></div>
-      </div>
-      <div class="dots"></div>
-    </article>
-  </div>
   <div class="stats">
     <div><b data-count="5">0</b>Projects</div>
     <div><b data-count="21">0</b>Certificates</div>
     <div><b data-count="8.04">0</b>CGPA</div>
   </div>
   <div class="marquee" aria-hidden="true"><div><span>ESP32</span><span>STM32</span><span>Arduino</span><span>Raspberry Pi</span><span>nRF52832</span><span>BLE</span><span>Verilog</span><span>C / C++</span><span>Python</span><span>ESP32</span><span>STM32</span><span>Arduino</span><span>Raspberry Pi</span><span>nRF52832</span><span>BLE</span><span>Verilog</span><span>C / C++</span><span>Python</span></div></div>
+</section>
+
+<section id="principles" class="sec prin">
+  <p class="prin-k">How I think</p>
+  <h2 class="title">Five principles I <span>return</span> to.</h2>
+  <div class="pcs">
+    <article class="pc" style="--i:0"><div class="pc-in"><em>i</em><h3>Same problem, different circuits.</h3><p>There is rarely one right design. I fix the goal first, then pick the parts and the path that suit it.</p></div></article>
+    <article class="pc" style="--i:1"><div class="pc-in"><em>ii</em><h3>Precision before speed.</h3><p>A wrong connection costs more than a slow one. I check it, test it, then move on.</p></div></article>
+    <article class="pc" style="--i:2"><div class="pc-in"><em>iii</em><h3>Systems, not fragments.</h3><p>Sensor, firmware and interface have to work as one. I build in stages that rest on each other.</p></div></article>
+    <article class="pc" style="--i:3"><div class="pc-in"><em>iv</em><h3>Debugging teaches patience.</h3><p>Every fault has a cause. Measuring calmly finds it faster than guessing.</p></div></article>
+    <article class="pc" style="--i:4"><div class="pc-in"><em>v</em><h3>Technology serves people.</h3><p>A project is worth building when it solves a real problem for someone.</p></div></article>
+  </div>
 </section>
 
 <section id="about" class="sec">
@@ -154,18 +153,6 @@
 <section id="achievements" class="sec">
   <h2 class="title">Achievements &amp; certificates</h2>
   <div id="certList"></div>
-</section>
-
-<section id="principles" class="sec prin">
-  <p class="prin-k">How I think</p>
-  <h2 class="title">Five principles I <span>return</span> to.</h2>
-  <div class="pcs">
-    <article class="pc" style="--i:0"><div class="pc-in"><em>i</em><h3>Same problem, different circuits.</h3><p>There is rarely one right design. I fix the goal first, then pick the parts and the path that suit it.</p></div></article>
-    <article class="pc" style="--i:1"><div class="pc-in"><em>ii</em><h3>Precision before speed.</h3><p>A wrong connection costs more than a slow one. I check it, test it, then move on.</p></div></article>
-    <article class="pc" style="--i:2"><div class="pc-in"><em>iii</em><h3>Systems, not fragments.</h3><p>Sensor, firmware and interface have to work as one. I build in stages that rest on each other.</p></div></article>
-    <article class="pc" style="--i:3"><div class="pc-in"><em>iv</em><h3>Debugging teaches patience.</h3><p>Every fault has a cause. Measuring calmly finds it faster than guessing.</p></div></article>
-    <article class="pc" style="--i:4"><div class="pc-in"><em>v</em><h3>Technology serves people.</h3><p>A project is worth building when it solves a real problem for someone.</p></div></article>
-  </div>
 </section>
 
 <footer id="contact" class="sec foot">
