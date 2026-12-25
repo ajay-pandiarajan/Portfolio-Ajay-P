@@ -145,21 +145,26 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 @media(max-width:900px){.vw-body{grid-template-columns:1fr;gap:22px}.vw-fig{min-height:68dvh}.vw-act{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.lr,.lr::after,.vw-img{transition:none!important}}
 
-/* ---------- Hero row ---------- */
-.hero-row{grid-template-columns:1.6fr 1fr}
-.pf{width:100%;max-width:360px;justify-self:end}
-@media(max-width:800px){.hero-row{grid-template-columns:1fr}.pf{justify-self:start;max-width:320px}.stats{gap:8vw;flex-wrap:wrap}}
+/* ---------- Hero row: intro + horizontal timeline beside the photo ---------- */
+.hero-row{grid-template-columns:minmax(0,1fr) clamp(250px,28vw,380px);grid-template-areas:"intro photo" "line photo";grid-template-rows:auto 1fr;column-gap:4vw;row-gap:32px}
+.hero-left{grid-area:intro;justify-content:flex-start}
+.tl-wrap{grid-area:line;align-self:end;min-width:0;container-type:inline-size}
+.pf{grid-area:photo;width:100%;justify-self:end;align-self:start}
+.stats{margin-top:2vh}
+@media(max-width:800px){.hero-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "photo" "line";grid-template-rows:none}.pf{justify-self:start;max-width:320px}.stats{gap:8vw;flex-wrap:wrap}}
 
-/* ---------- Timeline ---------- */
-.tline{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:3vw;margin-top:6vh}
-.tline time{color:var(--mute);font-size:.95rem}
-.tline h3{display:flex;align-items:center;gap:20px;font-size:1.15rem;font-weight:600;text-transform:uppercase;margin:12px 0;transition:color .3s}
+/* ---------- Timeline (columns follow the space it has, not the screen) ---------- */
+.tline{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}
+.tline li{min-width:0;border-top:1px solid var(--line);padding-top:16px}
+.tline time{color:var(--mute);font-size:.9rem}
+.tline h3{display:flex;align-items:center;gap:12px;font-size:1rem;font-weight:600;text-transform:uppercase;margin:10px 0;transition:color .3s}
 .tline h3::after{content:"";flex:1;height:1px;background:currentColor;transform:scaleX(.5);transform-origin:left;transition:transform .5s}
-.tline p{font-style:italic;color:var(--mute);max-width:24ch;transition:color .3s}
+.tline p{font-style:italic;font-size:.95rem;line-height:1.5;color:var(--mute);transition:color .3s}
 .tline li:hover h3,.tline li:focus-visible h3{color:var(--acc)}
 .tline li:hover h3::after,.tline li:focus-visible h3::after{transform:none}
 .tline li:hover p,.tline li:focus-visible p{color:var(--ink)}
-@media(max-width:800px){.tline{grid-template-columns:1fr 1fr;gap:28px 20px}}
+@container (max-width:680px){.tline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:300px){.tline{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Hero heading: cursor-reactive words ---------- */
 .hero h1>span{padding-bottom:.12em;margin-bottom:-.12em;will-change:transform;transform-origin:50% 85%;
