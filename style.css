@@ -55,7 +55,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 .pf-in{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:14px;background:var(--line);will-change:transform}
 .pf-in img{width:100%;height:100%;object-fit:cover;object-position:center 20%;will-change:transform}
 .pf-shut{position:absolute;inset:0;background:var(--acc);transform-origin:top;will-change:transform}
-.qw{display:inline-block;opacity:.14;will-change:transform,opacity;color:color-mix(in srgb,var(--acc) calc(var(--f,0)*100%),var(--ink))}
+.qw{display:inline-block;opacity:.14;will-change:transform,opacity;color:color-mix(in srgb,var(--acc) calc(var(--hv,0)*100%),var(--ink))}
 .quote cite{opacity:.6}
 
 /* ---------- Vision / Mission cards ---------- */
@@ -168,7 +168,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 
 /* ---------- Hero heading: cursor-reactive words ---------- */
 .hero h1>span{padding-bottom:.12em;margin-bottom:-.12em;will-change:transform;transform-origin:50% 85%;
-  color:color-mix(in srgb,var(--acc) calc(var(--f,0)*100%),var(--ink))}
+  color:color-mix(in srgb,var(--acc) calc(var(--hv,0)*100%),var(--ink))}
 .hero h1.ready>span{overflow:visible!important}
 @media(max-width:800px){.hero h1{max-width:none;font-size:clamp(2.3rem,12.5vw,4.6rem);line-height:1.02}}
 @media(max-height:520px) and (orientation:landscape){.hero{padding-top:14vh}.hero h1{font-size:clamp(2rem,9vw,4rem)}}
@@ -376,3 +376,34 @@ a.pj-btn:hover{background:#101214;color:#fff;transform:translateY(-3px)}
 .stack .cs-stage{position:sticky;top:12vh;display:block;height:80vh;overflow:hidden;border-radius:44px}
 .stack .cs-card{position:absolute;top:0;bottom:0;right:0;left:calc(var(--i)*var(--sp));box-shadow:-14px 0 30px -22px rgba(16,18,74,.55)}
 @media(max-width:900px){.cs-card{--sp:46px}.cs-body{grid-template-columns:1fr;gap:18px;padding:20px 16px 20px 0}}
+
+/* ---------- About inside home ---------- */
+.about{padding-top:9vh}
+
+/* ---------- Glass cards, same as the navigation bar ---------- */
+.pc .pc-in,.pc:nth-child(odd) .pc-in,html .pj-in,html.dark .pj-in,.cs .cs-card{
+  background:color-mix(in srgb,var(--bg) 62%,transparent);color:var(--ink);
+  -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 -14px 40px -22px rgba(0,0,0,.35)}
+.cs .cs-card{--fg:var(--ink)}
+.pj-glass{border-color:var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.pj-n,.pj-tags li,.pj-shot{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.pj-tags li,.pj h3{border-color:var(--line)}
+.pj-cat{color:var(--acc);opacity:1}
+.pj-btn{background:var(--ink);color:var(--bg)}
+a.pj-btn:hover{background:var(--acc);color:#fff}
+.pj-btn.off{background:transparent;color:var(--mute);border:1px dashed var(--mute)}
+.pj-btn:focus-visible,.pj-shot:focus-visible{outline-color:var(--acc)}
+
+/* ---------- Project stack: equal cards, clean release ---------- */
+.pj{margin-bottom:calc((4 - var(--i))*14px)}
+#projList::after{content:"";height:8vh}
+.pj-in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.pj-glass{gap:14px}
+.pj h3{font-size:clamp(1.5rem,2.4vw,2.4rem);padding-bottom:14px}
+.pj p{max-width:64ch}
+@media(max-width:860px){.pj-in{grid-template-columns:1fr}}
+
+/* ---------- Cursor: hidden until the mouse moves, never on touch ---------- */
+.cursor{opacity:0}.cursor.on{opacity:1}
+@media(hover:none){.cursor{display:none}}
