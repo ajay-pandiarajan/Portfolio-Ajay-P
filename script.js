@@ -147,7 +147,8 @@ function makeViewer(items,kind){
  gsap.matchMedia().add('(min-width:901px) and (min-height:620px) and (prefers-reduced-motion:no-preference)',()=>{
   wrap.classList.add('stack');
   const tl=gsap.timeline({scrollTrigger:{trigger:wrap,start:'top top',end:'bottom bottom',scrub:.4}});
-  cards.slice(1).forEach(c=>tl.fromTo(c,{x:()=>wrap.offsetWidth},{x:0,ease:'none',duration:1}));
+  cards.slice(1).forEach((c,i)=>{tl.fromTo(c,{x:()=>wrap.offsetWidth},{x:0,ease:'none',duration:1},i);
+    tl.to($('.cs-body',cards[i]),{opacity:0,duration:.4},i+.5)});
   st=tl.scrollTrigger;
   const focus=e=>{const c=e.target.closest('.cs-card');if(c&&e.target.matches(':focus-visible'))goTo(cards.indexOf(c))};
   host.addEventListener('focusin',focus);
@@ -225,7 +226,7 @@ $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
 /* ---------- CURSOR + MAGNETIC BUTTONS ---------- */
 if(matchMedia('(pointer:fine)').matches){
   const cx=gsap.quickTo('.cursor','x',{duration:.25}),cy=gsap.quickTo('.cursor','y',{duration:.25});
-  addEventListener('mousemove',e=>{cx(e.clientX);cy(e.clientY)});
+  addEventListener('mousemove',e=>{$('.cursor').classList.add('on');cx(e.clientX);cy(e.clientY)});
   $$('a:not(.lr),button,.vm-in').forEach(el=>{
     el.addEventListener('mouseenter',()=>gsap.to('.cursor',{scale:3.2,duration:.3}));
     el.addEventListener('mouseleave',()=>gsap.to('.cursor',{scale:1,duration:.3}));
@@ -272,7 +273,7 @@ if(matchMedia('(pointer:fine)').matches){
  const step=()=>{let moving=false;
    ws.forEach(w=>{w.y+=(w.ty-w.y)*.14;w.s+=(w.ts-w.s)*.14;w.f+=(w.tf-w.f)*.14;
      if(Math.abs(w.ty-w.y)>.05||Math.abs(w.tf-w.f)>.01)moving=true;
-     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(3)})`;w.el.style.setProperty('--f',w.f.toFixed(3))});
+     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(3)})`;w.el.style.setProperty('--hv',w.f.toFixed(3))});
    run=moving;if(moving)requestAnimationFrame(step)};
  const kick=()=>{if(!run){run=true;requestAnimationFrame(step)}};
  q.addEventListener('mousemove',e=>{const r=q.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -317,7 +318,7 @@ if(matchMedia('(pointer:fine)').matches){
      const ty=-f*fs*.09,ts=1+f*.06;
      w.y+=(ty-w.y)*.16;w.s+=(ts-w.s)*.16;
      w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(4)})`;
-     w.el.style.setProperty('--f',Math.min(1,f).toFixed(3))})})(t0);
+     w.el.style.setProperty('--hv',Math.min(1,f).toFixed(3))})})(t0);
 })();
 
 /* ---------- MENU: macOS-style frosted list (replaces the top nav) ---------- */
@@ -376,12 +377,18 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
   stacks.forEach(cards=>{
    /* how far each card has slid over the ones before it */
    const p=cards.map(c=>clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
-   cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
+   cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0),box=c.firstElementChild;box.style.transform=`scale(${1-depth*.035})`;
+    /* glass is see-through, so fade the text of a covered card */
+    const o=1-clamp(((p[i+1]||0)-.55)/.4,0,1);[...box.children].forEach(x=>x.style.opacity=o)});
   });
  };
  /* a project card taller than the screen scrolls fully into view before it sticks */
- const fit=()=>{stacks[1].forEach((c,i)=>{c.style.top='';const t=parseFloat(getComputedStyle(c).top);
-  c.style.top=Math.min(t,innerHeight-c.offsetHeight-12)+'px'});update()};
+ const fit=()=>{const pj=stacks[1];
+  pj.forEach(c=>{c.style.top='';c.firstElementChild.style.minHeight=''});
+  const h=Math.max(0,...pj.map(c=>c.firstElementChild.offsetHeight));   /* every project card as tall as the tallest */
+  pj.forEach(c=>{c.firstElementChild.style.minHeight=h+'px'});
+  pj.forEach(c=>{const t=parseFloat(getComputedStyle(c).top);c.style.top=Math.min(t,innerHeight-c.offsetHeight-12+(+c.style.getPropertyValue('--i'))*14)+'px'});
+  ScrollTrigger.refresh();update()};
  addEventListener('scroll',update,{passive:true});addEventListener('resize',fit);addEventListener('load',fit);
  document.fonts&&document.fonts.ready.then(fit);fit();
 })();
