@@ -475,3 +475,14 @@ h1.dim .hl.lit{opacity:1;transition-duration:.25s}
 .dock .menu-btn i{display:none}
 .menu-btn::after{content:"+";display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--acc);color:var(--bg);font:400 1.7rem/1 var(--b);transition:rotate .3s}
 .menu-btn[aria-expanded=true]::after{rotate:45deg}
+
+/* photo half keeps its size when the text opens; two photos share it */
+.ws-img{align-self:start;display:flex;flex-direction:column;height:82vh;min-height:0;position:sticky;top:0}
+.ws-img>img{position:static;flex:1;min-height:0;width:100%;height:auto}
+@media(max-width:800px){.ws-img{position:static;height:auto;aspect-ratio:auto}.ws-img>img{flex:none;aspect-ratio:4/3}}
+
+/* transparent dock + separate round theme button */
+.bar .dock{display:flex;align-items:center;gap:10px;padding:0}
+.bar .dock .menu-btn,.bar .dock .theme{background:color-mix(in srgb,var(--bg) 35%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--ink)}
+.bar .dock .theme{display:grid;place-items:center;flex:none;width:60px;height:60px;padding:0;border-radius:50%;cursor:pointer}
+.bar .dock .theme::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
