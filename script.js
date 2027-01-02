@@ -120,39 +120,31 @@ function makeViewer(items,kind){
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
 })();
-/* ---------- CERTIFICATES: stacked cards that slide in on scroll, spine labels stay visible ---------- */
+/* ---------- CERTIFICATES: minimal list, filter pills, preview follows the cursor ---------- */
 (()=>{const host=$('#certList');if(!host)return;
- const groups=[
-  ['NPTEL & events',s=>/NPTEL|place|GALAXY|Sanchar/.test(s),'Courses and competitions.','NPTEL exams, a paper presentation and an industrial visit.'],
-  ['Infosys Springboard',s=>/Infosys/.test(s),'Software foundations.','Java, Python, databases, data structures and software engineering.'],
-  ['Programming',s=>/SSI|Edupyramids/.test(s),'Code and tools.','C, C++, Python and SciLab training.'],
-  ['Professional',s=>/IEEE|HP LIFE/.test(s),'Beyond the circuit.','Communication, networking and critical thinking.']];
- const items=[],html=groups.map(([name,match,head,text],g)=>{
-  const list=certs.filter(c=>match(c[3]));if(!list.length)return'';
-  const rows=list.map(([img,pdf,t,sub])=>{const i=items.push({img,href:pdf||img,pdf:!!pdf,t,s:sub})-1;
-   return`<li><button type="button" data-i="${i}"><span>${esc(t)}</span><small>${esc(sub)}</small></button></li>`}).join('');
-  return`<article class="cs-card" style="--i:${g}"><button type="button" class="cs-spine" data-g="${g}"><span>${pad2(g+1)}&ensp;${esc(name)}</span></button>
-   <div class="cs-body"><div class="cs-shot"><img src="${enc(list[0][0])}" alt="" loading="lazy"></div>
-   <div><h3>${esc(head)}</h3><p>${esc(text)}</p><ul>${rows}</ul></div></div></article>`}).join('');
- host.innerHTML=`<div class="cs"><div class="cs-stage">${html}</div></div>`;
- const vw=makeViewer(items,'certificates'),wrap=$('.cs',host),cards=$$('.cs-card',host),n=cards.length;
- wrap.style.setProperty('--n',n);
- host.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
-   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b);return}
-  const sp=e.target.closest('.cs-spine');if(sp)goTo(+sp.dataset.g)});
- const preview=e=>{const b=e.target.closest('[data-i]');if(b)$('.cs-shot img',b.closest('.cs-card')).src=enc(items[+b.dataset.i].img)};
- host.addEventListener('pointerover',preview);host.addEventListener('focusin',preview);
- let st=null;
- const goTo=g=>{if(st)lenis.scrollTo(st.start+(st.end-st.start)*g/(n-1))};
- gsap.matchMedia().add('(min-width:901px) and (min-height:620px) and (prefers-reduced-motion:no-preference)',()=>{
-  wrap.classList.add('stack');
-  const tl=gsap.timeline({scrollTrigger:{trigger:wrap,start:'top top',end:'bottom bottom',scrub:.4}});
-  cards.slice(1).forEach((c,i)=>{tl.fromTo(c,{x:()=>wrap.offsetWidth},{x:0,ease:'none',duration:1},i);
-    tl.to($('.cs-body',cards[i]),{opacity:0,duration:.4},i+.5)});
-  st=tl.scrollTrigger;
-  const focus=e=>{const c=e.target.closest('.cs-card');if(c&&e.target.matches(':focus-visible'))goTo(cards.indexOf(c))};
-  host.addEventListener('focusin',focus);
-  return()=>{wrap.classList.remove('stack');st=null;host.removeEventListener('focusin',focus)}});
+ const groups=[['All',/./],['NPTEL & events',/NPTEL|place|GALAXY|Sanchar/],['Infosys',/Infosys/],['Programming',/SSI|Edupyramids/],['Professional',/IEEE|HP LIFE/]];
+ const items=certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s}));
+ host.innerHTML=`<div class="cf">${groups.map(([g],i)=>`<button type="button" data-f="${i}" aria-pressed="${!i}">${esc(g)}</button>`).join('')}</div>
+  <ul class="cl">${items.map((it,i)=>`<li><button type="button" data-i="${i}"><span>${esc(it.t)}</span><small>${esc(it.s)}</small></button></li>`).join('')}</ul>`;
+ const vw=makeViewer(items,'certificates'),rows=$$('.cl li',host),peek=document.createElement('img');
+ peek.className='cp';peek.alt='';document.body.append(peek);
+ const hide=()=>peek.classList.remove('on');
+ host.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]');
+  if(f){$$('[data-f]',host).forEach(x=>x.setAttribute('aria-pressed',x===f));
+   const re=groups[+f.dataset.f][1];rows.forEach((r,i)=>r.hidden=!re.test(items[i].s));
+   if(!reduce)gsap.fromTo(rows.filter(r=>!r.hidden),{y:16,opacity:0},{y:0,opacity:1,duration:.5,stagger:.035,ease:'power3.out',overwrite:true});
+   ScrollTrigger.refresh();return}
+  const b=e.target.closest('[data-i]');if(!b)return;hide();
+  const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
+  vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
+ if(!FINE)return;
+ host.addEventListener('pointermove',e=>{const b=e.target.closest('[data-i]');if(!b)return hide();
+  const src=enc(items[+b.dataset.i].img);if(peek.getAttribute('src')!==src)peek.src=src;
+  peek.classList.add('on');
+  gsap.to(peek,{x:Math.min(e.clientX+28,innerWidth-300),y:e.clientY-100,duration:reduce?0:.45,ease:'power3.out',overwrite:'auto'})});
+ host.addEventListener('pointerleave',hide);
+ addEventListener('scroll',hide,{passive:true});
 })();
 
 /* auto-update the Projects / Certificates counters from the lists above */
@@ -226,7 +218,7 @@ $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
 /* ---------- CURSOR + MAGNETIC BUTTONS ---------- */
 if(matchMedia('(pointer:fine)').matches){
   const cx=gsap.quickTo('.cursor','x',{duration:.25}),cy=gsap.quickTo('.cursor','y',{duration:.25});
-  addEventListener('mousemove',e=>{$('.cursor').classList.add('on');cx(e.clientX);cy(e.clientY)});
+  addEventListener('mousemove',e=>{cx(e.clientX);cy(e.clientY)});
   $$('a:not(.lr),button,.vm-in').forEach(el=>{
     el.addEventListener('mouseenter',()=>gsap.to('.cursor',{scale:3.2,duration:.3}));
     el.addEventListener('mouseleave',()=>gsap.to('.cursor',{scale:1,duration:.3}));
@@ -273,7 +265,7 @@ if(matchMedia('(pointer:fine)').matches){
  const step=()=>{let moving=false;
    ws.forEach(w=>{w.y+=(w.ty-w.y)*.14;w.s+=(w.ts-w.s)*.14;w.f+=(w.tf-w.f)*.14;
      if(Math.abs(w.ty-w.y)>.05||Math.abs(w.tf-w.f)>.01)moving=true;
-     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(3)})`;w.el.style.setProperty('--hv',w.f.toFixed(3))});
+     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(3)})`;w.el.style.setProperty('--f',w.f.toFixed(3))});
    run=moving;if(moving)requestAnimationFrame(step)};
  const kick=()=>{if(!run){run=true;requestAnimationFrame(step)}};
  q.addEventListener('mousemove',e=>{const r=q.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -318,7 +310,7 @@ if(matchMedia('(pointer:fine)').matches){
      const ty=-f*fs*.09,ts=1+f*.06;
      w.y+=(ty-w.y)*.16;w.s+=(ts-w.s)*.16;
      w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(4)})`;
-     w.el.style.setProperty('--hv',Math.min(1,f).toFixed(3))})})(t0);
+     w.el.style.setProperty('--f',Math.min(1,f).toFixed(3))})})(t0);
 })();
 
 /* ---------- MENU: macOS-style frosted list (replaces the top nav) ---------- */
@@ -377,18 +369,28 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
   stacks.forEach(cards=>{
    /* how far each card has slid over the ones before it */
    const p=cards.map(c=>clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
-   cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0),box=c.firstElementChild;box.style.transform=`scale(${1-depth*.035})`;
-    /* glass is see-through, so fade the text of a covered card */
-    const o=1-clamp(((p[i+1]||0)-.55)/.4,0,1);[...box.children].forEach(x=>x.style.opacity=o)});
+   cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
   });
  };
  /* a project card taller than the screen scrolls fully into view before it sticks */
- const fit=()=>{const pj=stacks[1];
-  pj.forEach(c=>{c.style.top='';c.firstElementChild.style.minHeight=''});
-  const h=Math.max(0,...pj.map(c=>c.firstElementChild.offsetHeight));   /* every project card as tall as the tallest */
-  pj.forEach(c=>{c.firstElementChild.style.minHeight=h+'px'});
-  pj.forEach(c=>{const t=parseFloat(getComputedStyle(c).top);c.style.top=Math.min(t,innerHeight-c.offsetHeight-12+(+c.style.getPropertyValue('--i'))*14)+'px'});
-  ScrollTrigger.refresh();update()};
+ const fit=()=>{stacks[1].forEach((c,i)=>{c.style.top='';const t=parseFloat(getComputedStyle(c).top);
+  c.style.top=Math.min(t,innerHeight-c.offsetHeight-12)+'px'});update()};
  addEventListener('scroll',update,{passive:true});addEventListener('resize',fit);addEventListener('load',fit);
  document.fonts&&document.fonts.ready.then(fit);fit();
+})();
+
+/* ---------- MOTION GRAPHICS: hero circuit, vision radar, mission chip ---------- */
+(()=>{
+ const svg=(cls,vb,body)=>`<svg class="mg ${cls}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+ const trace=(d,i)=>`<path d="${d}"/><path class="sig" pathLength="100" style="animation-delay:${-i*.8}s" d="${d}"/>`;
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5"/>`;
+ const hero=$('.hero');
+ if(hero)hero.insertAdjacentHTML('afterbegin',svg('mg-hero','0 0 400 400',
+  ['M400 60H290L250 100H150','M400 140H320L280 180V250H200','M400 230H350L310 270V340H230','M360 0V40L320 80H230'].map(trace).join('')+dot(150,100)+dot(200,250)+dot(230,340)+dot(230,80)));
+ const[v,m]=$$('.vm-in');
+ if(v)v.insertAdjacentHTML('beforeend',svg('mg-vm','0 0 120 120','<circle cx="60" cy="60" r="50"/><circle cx="60" cy="60" r="32"/><circle cx="60" cy="60" r="14"/><path class="spin" d="M60 60V10"/><circle class="blink" cx="88" cy="42" r="4"/>'));
+ if(m)m.insertAdjacentHTML('beforeend',svg('mg-vm','0 0 120 120','<rect x="38" y="38" width="44" height="44" rx="8"/>'+['M50 38V8','M70 38V20H100','M82 50H112','M82 70H96V100','M70 82V112','M50 82V100H20','M38 70H8','M38 50H24V20'].map(trace).join('')));
+ /* pause when off screen */
+ const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('still',!e.isIntersecting)));
+ $$('.mg').forEach(x=>io.observe(x));
 })();
