@@ -9,7 +9,7 @@ const projects=[
  {img:'fpevm.png',pdf:'Fingerprint based Electronic Voting Machine.pdf',cat:'Fingerprint based EVM',t:'Biometric Voting System',d:'A fingerprint-based EVM using an Arduino, an RM307 fingerprint sensor for voter authentication, and an LCD showing real-time vote counts and voter status after each cast.',tags:'Arduino · RM307 · Embedded systems'},
  {img:'tas.png',pdf:'reportt.pdf',cat:'BLE proximity tracking',t:'TrackoVex - a simple solution.',d:'A compact BLE proximity tracker built on the nRF52832 SoC, using Bluetooth Low Energy beacons to locate and track everyday items with minimal power consumption.',tags:'nRF52832 · BLE · Web design'},
  {img:'bpwa.png',pdf:'blinkk.pdf',cat:'On-device computer vision',t:'BlinkPulse — Drowsiness Monitoring Web App',d:'A privacy-first, browser-based drowsiness and eye-blink monitor. MediaPipe Face Landmarker tracks 478 facial landmarks, with a 3-second auto-calibrated Eye Aspect Ratio, blink rate, PERCLOS and an alertness index. Drowsiness triggers an audio, vibration and visual alert, plus an optional Arduino/ESP32 buzzer over the Web Serial API. Documented as an IEEE-format paper.',tags:'MediaPipe · EAR · PERCLOS · Web Serial · ESP32',label:'Show IEEE paper',btn:'Open IEEE paper ↗'},
- {img:'bai.png',pdf:'bridge.pdf',cat:'Structural computer vision',t:'BridgeGuard AI',d:'An intelligent bridge crack detection and structural surface monitoring system. Designed to analyse concrete surfaces using computer vision and deep learning to identify micro-cracks, surface spalling and structural anomalies early, enabling proactive infrastructure maintenance.',tags:'Computer vision · Deep learning · Python · OpenCV · Structural monitoring',label:'In progress',btn:'Available soon'}
+ {img:'bai.png',pdf:'',cat:'Structural computer vision',t:'BridgeGuard AI',d:'An intelligent bridge crack detection and structural surface monitoring system. Designed to analyse concrete surfaces using computer vision and deep learning to identify micro-cracks, surface spalling and structural anomalies early, enabling proactive infrastructure maintenance.',tags:'Computer vision · Deep learning · Python · OpenCV · Structural monitoring',label:'In progress',btn:'Available soon'}
 ];
 // image | pdf (blank = image opens) | title | issuer
 const certs=`nptell2.png||Introduction to Industry 4.0 & IIoT|NPTEL — Elite (60%)
@@ -120,38 +120,25 @@ function makeViewer(items,kind){
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
 })();
-/* ---------- CERTIFICATES: curved 3D gallery driven by scroll, giant word behind ---------- */
-(()=>{const host=$('#certList');if(!host)return;
- const items=certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),n=items.length;
- host.innerHTML=`<div class="cg"><div class="cg-stage">
-  
-  <div class="cg-row">${items.map((it,i)=>`<button type="button" class="cg-item" data-i="${i}" aria-label="View ${esc(it.t)}"><img src="${enc(it.img)}" alt="" loading="lazy"></button>`).join('')}</div>
-  <div class="cg-cap"><h3></h3><p></p><small></small><i><b></b></i></div></div></div>`;
- const vw=makeViewer(items,'certificates'),wrap=$('.cg',host),row=$('.cg-row',host),els=$$('.cg-item',host),
-  cap=$('.cg-cap',host);
- let cur=-1,pos=0,st=null,bend=0;
- const caption=i=>{if(i===cur)return;cur=i;$('h3',cap).textContent=items[i].t;$('p',cap).textContent=items[i].s;
-  $('small',cap).textContent=`${pad2(i+1)} / ${pad2(n)}`};
- const draw=()=>{const w=Math.max(...els.map(e=>e.offsetWidth)),gap=w*1.1,half=row.offsetWidth/2||1;
-  els.forEach((el,i)=>{const x=(i-pos)*gap,d=clamp(x/half,-1.4,1.4),show=Math.abs(x)<half+w;
-   el.style.visibility=show?'visible':'hidden';el.classList.toggle('mid',Math.abs(i-pos)<.5);
-   if(show)el.style.transform=`translate(-50%,-50%) translateX(${x}px) perspective(900px) rotateY(${-d*10+bend}deg) skewY(${bend*d*.25}deg)`});
-  $('.cg-cap b',host).style.transform=`scaleX(${pos/(n-1)})`;
-  caption(clamp(Math.round(pos),0,n-1))};
- if(!reduce)gsap.ticker.add(()=>{const to=clamp(lenis.velocity*.7,-22,22);if(Math.abs(to-bend)<.05)return;bend+=(to-bend)*.12;draw()});
- /* card takes the exact shape of its certificate */
- els.forEach(el=>{const im=$('img',el),fit=()=>{if(!im.naturalWidth)return;el.style.setProperty('--r',im.naturalWidth/im.naturalHeight);draw()};
-  im.complete?fit():im.addEventListener('load',fit)});
- host.addEventListener('click',e=>{const b=e.target.closest('.cg-item');if(!b)return;
-  const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
-  vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
- if(reduce){wrap.classList.add('flat');caption(0);
-  host.addEventListener('focusin',e=>{const b=e.target.closest('.cg-item');if(b)caption(+b.dataset.i)});return}
- wrap.style.setProperty('--n',n);
- st=ScrollTrigger.create({trigger:wrap,start:'top top',end:'bottom bottom',onUpdate:t=>{pos=t.progress*(n-1);draw()},onRefresh:t=>{pos=t.progress*(n-1);draw()}});
- host.addEventListener('focusin',e=>{const b=e.target.closest('.cg-item');
-  if(b&&b.matches(':focus-visible')){row.scrollLeft=0;lenis.scrollTo(st.start+(st.end-st.start)*b.dataset.i/(n-1),{immediate:true})}});
- draw();
+/* ---------- CERTIFICATES + TRAINING: minimal list, preview follows the cursor ---------- */
+(()=>{const peek=document.createElement('img');peek.className='cp';peek.alt='';document.body.append(peek);
+ const hide=()=>peek.classList.remove('on');addEventListener('scroll',hide,{passive:true});
+ const training=/SSI|Edupyramids/;
+ const list=(sel,rows,label)=>{const host=$(sel);if(!host)return;
+  const items=rows.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s}));
+  host.innerHTML=`<ul class="cl">${items.map((it,i)=>`<li><button type="button" data-i="${i}"><span>${esc(it.t)}</span><small>${esc(it.s)}</small></button></li>`).join('')}</ul>`;
+  const vw=makeViewer(items,label);
+  host.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;hide();
+   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
+   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
+  if(!FINE)return;
+  host.addEventListener('pointermove',e=>{const b=e.target.closest('[data-i]');if(!b)return hide();
+   const src=enc(items[+b.dataset.i].img);if(peek.getAttribute('src')!==src)peek.src=src;
+   peek.classList.add('on');
+   gsap.to(peek,{x:Math.min(e.clientX+28,innerWidth-360),y:e.clientY-130,duration:reduce?0:.4,ease:'power3.out',overwrite:'auto'})});
+  host.addEventListener('pointerleave',hide)};
+ list('#certList',certs.filter(c=>!training.test(c[3])),'certificates');
+ list('#trainList',certs.filter(c=>training.test(c[3])),'training and workshops');
 })();
 
 /* auto-update the Projects / Certificates counters from the lists above */
@@ -384,7 +371,7 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
  if(v)v.insertAdjacentHTML('beforeend',svg('mg-vm','0 0 120 120','<circle cx="60" cy="60" r="50"/><circle cx="60" cy="60" r="32"/><circle cx="60" cy="60" r="14"/><path class="spin" d="M60 60V10"/><circle class="blink" cx="88" cy="42" r="4"/>'));
  if(m)m.insertAdjacentHTML('beforeend',svg('mg-vm','0 0 120 120','<rect x="38" y="38" width="44" height="44" rx="8"/>'+['M50 38V8','M70 38V20H100','M82 50H112','M82 70H96V100','M70 82V112','M50 82V100H20','M38 70H8','M38 50H24V20'].map(trace).join('')));
  const wave='M0 30H20V8H44V30H60V8H72V30H104V8H128V30H160';
- $$('#about .title,#education .title,#skills .title,#projects .title,#achievements .title').forEach((t,i)=>
+ $$('#about .title,#education .title,#skills .title,#projects .title,#achievements .title,#training .title').forEach((t,i)=>
   t.insertAdjacentHTML('beforeend',svg('mg-wave','0 0 160 38',trace(wave,i))));
  $$('.pc-in,.cc-in').forEach((c,i)=>c.insertAdjacentHTML('beforeend',svg('mg-card','0 0 160 38',trace(wave,i))));
  const foot=$('#contact');
