@@ -120,22 +120,18 @@ function makeViewer(items,kind){
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
 })();
-/* ---------- CERTIFICATES: minimal list, filter pills, preview follows the cursor ---------- */
+/* ---------- CERTIFICATES: sticky stacked cards (like principles), preview follows the cursor ---------- */
 (()=>{const host=$('#certList');if(!host)return;
- const groups=[['All',/./],['NPTEL & events',/NPTEL|place|GALAXY|Sanchar/],['Infosys',/Infosys/],['Programming',/SSI|Edupyramids/],['Professional',/IEEE|HP LIFE/]];
- const items=certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s}));
- host.innerHTML=`<div class="cf">${groups.map(([g],i)=>`<button type="button" data-f="${i}" aria-pressed="${!i}">${esc(g)}</button>`).join('')}</div>
-  <ul class="cl">${items.map((it,i)=>`<li><button type="button" data-i="${i}"><span>${esc(it.t)}</span><small>${esc(it.s)}</small></button></li>`).join('')}</ul>`;
- const vw=makeViewer(items,'certificates'),rows=$$('.cl li',host),peek=document.createElement('img');
+ const groups=[['NPTEL & events',/NPTEL|place|GALAXY|Sanchar/],['Infosys Springboard',/Infosys/],['Programming',/SSI|Edupyramids/],['Professional',/IEEE|HP LIFE/]];
+ const items=[];
+ host.innerHTML=`<div class="ccs">${groups.map(([name,re],g)=>{
+  const rows=certs.filter(c=>re.test(c[3])).map(([img,pdf,t,sub])=>{const i=items.push({img,href:pdf||img,pdf:!!pdf,t,s:sub})-1;
+   return`<li><button type="button" data-i="${i}"><span>${esc(t)}</span><small>${esc(sub)}</small></button></li>`}).join('');
+  return`<article class="cc" style="--i:${g}"><div class="cc-in"><h3>${esc(name)}</h3><ul>${rows}</ul></div></article>`}).join('')}</div>`;
+ const vw=makeViewer(items,'certificates'),peek=document.createElement('img');
  peek.className='cp';peek.alt='';document.body.append(peek);
  const hide=()=>peek.classList.remove('on');
- host.addEventListener('click',e=>{
-  const f=e.target.closest('[data-f]');
-  if(f){$$('[data-f]',host).forEach(x=>x.setAttribute('aria-pressed',x===f));
-   const re=groups[+f.dataset.f][1];rows.forEach((r,i)=>r.hidden=!re.test(items[i].s));
-   if(!reduce)gsap.fromTo(rows.filter(r=>!r.hidden),{y:16,opacity:0},{y:0,opacity:1,duration:.5,stagger:.035,ease:'power3.out',overwrite:true});
-   ScrollTrigger.refresh();return}
-  const b=e.target.closest('[data-i]');if(!b)return;hide();
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;hide();
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
  if(!FINE)return;
@@ -362,7 +358,7 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
 })();
 
 /* ---------- STACKED CARDS (principles + projects) + scroll progress line ---------- */
-(()=>{const stacks=[$$('.pc'),$$('.pj')],line=$('.progress');
+(()=>{const stacks=[$$('.pc'),$$('.pj'),$$('.cc')],line=$('.progress');
  const update=()=>{
   if(line)line.style.transform=`scaleX(${clamp(scrollY/(document.documentElement.scrollHeight-innerHeight||1),0,1)})`;
   if(reduce)return;
@@ -373,7 +369,7 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
   });
  };
  /* a project card taller than the screen scrolls fully into view before it sticks */
- const fit=()=>{stacks[1].forEach((c,i)=>{c.style.top='';const t=parseFloat(getComputedStyle(c).top);
+ const fit=()=>{[...stacks[1],...stacks[2]].forEach(c=>{c.style.top='';const t=parseFloat(getComputedStyle(c).top);
   c.style.top=Math.min(t,innerHeight-c.offsetHeight-12)+'px'});update()};
  addEventListener('scroll',update,{passive:true});addEventListener('resize',fit);addEventListener('load',fit);
  document.fonts&&document.fonts.ready.then(fit);fit();
@@ -390,6 +386,12 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
  const[v,m]=$$('.vm-in');
  if(v)v.insertAdjacentHTML('beforeend',svg('mg-vm','0 0 120 120','<circle cx="60" cy="60" r="50"/><circle cx="60" cy="60" r="32"/><circle cx="60" cy="60" r="14"/><path class="spin" d="M60 60V10"/><circle class="blink" cx="88" cy="42" r="4"/>'));
  if(m)m.insertAdjacentHTML('beforeend',svg('mg-vm','0 0 120 120','<rect x="38" y="38" width="44" height="44" rx="8"/>'+['M50 38V8','M70 38V20H100','M82 50H112','M82 70H96V100','M70 82V112','M50 82V100H20','M38 70H8','M38 50H24V20'].map(trace).join('')));
+ const wave='M0 30H20V8H44V30H60V8H72V30H104V8H128V30H160';
+ $$('#about .title,#education .title,#skills .title,#projects .title,#achievements .title').forEach((t,i)=>
+  t.insertAdjacentHTML('beforeend',svg('mg-wave','0 0 160 38',trace(wave,i))));
+ $$('.pc-in,.cc-in').forEach((c,i)=>c.insertAdjacentHTML('beforeend',svg('mg-card','0 0 160 38',trace(wave,i))));
+ const foot=$('#contact');
+ if(foot)foot.insertAdjacentHTML('afterbegin',svg('mg-ping','0 0 200 200','<circle cx="100" cy="100" r="6"/>'+[0,1,2].map(i=>`<circle class="ring" cx="100" cy="100" r="90" style="animation-delay:${i}s"/>`).join('')));
  /* pause when off screen */
  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('still',!e.isIntersecting)));
  $$('.mg').forEach(x=>io.observe(x));
