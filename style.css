@@ -55,7 +55,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 .pf-in{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:14px;background:var(--line);will-change:transform}
 .pf-in img{width:100%;height:100%;object-fit:cover;object-position:center 20%;will-change:transform}
 .pf-shut{position:absolute;inset:0;background:var(--acc);transform-origin:top;will-change:transform}
-.qw{display:inline-block;opacity:.14;will-change:transform,opacity;color:color-mix(in srgb,var(--acc) calc(var(--hv,0)*100%),var(--ink))}
+.qw{display:inline-block;opacity:.14;will-change:transform,opacity;color:color-mix(in srgb,var(--acc) calc(var(--f,0)*100%),var(--ink))}
 .quote cite{opacity:.6}
 
 /* ---------- Vision / Mission cards ---------- */
@@ -168,7 +168,7 @@ input:focus,textarea:focus{border-color:var(--acc)}textarea{resize:vertical}form
 
 /* ---------- Hero heading: cursor-reactive words ---------- */
 .hero h1>span{padding-bottom:.12em;margin-bottom:-.12em;will-change:transform;transform-origin:50% 85%;
-  color:color-mix(in srgb,var(--acc) calc(var(--hv,0)*100%),var(--ink))}
+  color:color-mix(in srgb,var(--acc) calc(var(--f,0)*100%),var(--ink))}
 .hero h1.ready>span{overflow:visible!important}
 @media(max-width:800px){.hero h1{max-width:none;font-size:clamp(2.3rem,12.5vw,4.6rem);line-height:1.02}}
 @media(max-height:520px) and (orientation:landscape){.hero{padding-top:14vh}.hero h1{font-size:clamp(2rem,9vw,4rem)}}
@@ -352,58 +352,31 @@ a.pj-btn:hover{background:#101214;color:#fff;transform:translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){.pj-btn,.pj-shot img{transition:none!important}}
 
-/* ---------- Certificates: card stack ---------- */
-.cs-stage{display:grid;gap:18px}
-.cs-card{--bg-c:var(--bg);--fg:var(--ink);--sp:64px;display:flex;min-width:0;background:var(--bg-c);color:var(--fg);border-radius:clamp(22px,3vw,44px);overflow:hidden}
-.cs-card:nth-child(1){--bg-c:color-mix(in srgb,var(--acc) 8%,#fff);--fg:#101214}
-.cs-card:nth-child(2){--bg-c:#2f4bff;--fg:#fff}
-.cs-card:nth-child(3){--bg-c:#b9c4ff;--fg:#10124a}
-.cs-card:nth-child(4){--bg-c:#8c9dff;--fg:#10124a}
-.cs-spine{flex:none;width:var(--sp);border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:28px 0}
-.cs-spine span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font:600 1rem var(--f)}
-.cs-body{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center;padding:clamp(20px,3vw,48px) clamp(20px,3vw,48px) clamp(20px,3vw,48px) 0}
-.cs-shot{aspect-ratio:4/3;border-radius:20px;padding:14px;background:color-mix(in srgb,var(--fg) 12%,transparent)}
-.cs-shot img{width:100%;height:100%;object-fit:contain}
-.cs-body h3{font:700 clamp(1.6rem,3vw,2.8rem)/1.05 var(--f);margin-bottom:8px}
-.cs-body p{font-size:.95rem;margin-bottom:14px}
-.cs-body ul{list-style:none;padding:0}
-.cs-body li{border-top:1px solid color-mix(in srgb,var(--fg) 22%,transparent)}
-.cs-body li button{width:100%;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:min(1vh,10px) 0;font:600 .98rem/1.3 var(--b);transition:padding .3s}
-.cs-body li small{display:block;font-weight:400;font-size:.76rem;opacity:.8}
-.cs-body li button:hover,.cs-body li button:focus-visible{padding-left:10px}
-.cs button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
-.cs.stack{height:calc(var(--n)*85vh)}
-.stack .cs-stage{position:sticky;top:12vh;display:block;height:80vh;overflow:hidden;border-radius:44px}
-.stack .cs-card{position:absolute;top:0;bottom:0;right:0;left:calc(var(--i)*var(--sp));box-shadow:-14px 0 30px -22px rgba(16,18,74,.55)}
-@media(max-width:900px){.cs-card{--sp:46px}.cs-body{grid-template-columns:1fr;gap:18px;padding:20px 16px 20px 0}}
+/* ---------- Certificates: minimal list ---------- */
+.cf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.cf button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:8px 16px;font:500 .9rem var(--b);cursor:pointer;transition:.3s}
+.cf button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cl{list-style:none;padding:0;border-top:1px solid var(--line)}
+.cl li{border-bottom:1px solid var(--line)}
+.cl button{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;text-align:left;background:none;border:0;color:var(--ink);padding:16px 0;cursor:pointer;transition:padding .35s,color .3s,opacity .3s}
+.cl span{font:500 clamp(1rem,1.5vw,1.25rem) var(--f)}
+.cl small{color:var(--mute);font-size:.85rem}
+.cl:hover button{opacity:.45}
+.cl button:hover,.cl button:focus-visible{opacity:1;padding-left:12px;color:var(--acc)}
+.cp{position:fixed;left:0;top:0;width:270px;height:200px;object-fit:contain;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;pointer-events:none;z-index:40;opacity:0;scale:.9;transition:opacity .3s,scale .3s}
+.cp.on{opacity:1;scale:1}
 
-/* ---------- About inside home ---------- */
-.about{padding-top:9vh}
-
-/* ---------- Glass cards, same as the navigation bar ---------- */
-.pc .pc-in,.pc:nth-child(odd) .pc-in,html .pj-in,html.dark .pj-in,.cs .cs-card{
-  background:color-mix(in srgb,var(--bg) 62%,transparent);color:var(--ink);
-  -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
-  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 -14px 40px -22px rgba(0,0,0,.35)}
-.cs .cs-card{--fg:var(--ink)}
-.pj-glass{border-color:var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.pj-n,.pj-tags li,.pj-shot{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
-.pj-tags li,.pj h3{border-color:var(--line)}
-.pj-cat{color:var(--acc);opacity:1}
-.pj-btn{background:var(--ink);color:var(--bg)}
-a.pj-btn:hover{background:var(--acc);color:#fff}
-.pj-btn.off{background:transparent;color:var(--mute);border:1px dashed var(--mute)}
-.pj-btn:focus-visible,.pj-shot:focus-visible{outline-color:var(--acc)}
-
-/* ---------- Project stack: equal cards, clean release ---------- */
-.pj{margin-bottom:calc((4 - var(--i))*14px)}
-#projList::after{content:"";height:8vh}
-.pj-in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.pj-glass{gap:14px}
-.pj h3{font-size:clamp(1.5rem,2.4vw,2.4rem);padding-bottom:14px}
-.pj p{max-width:64ch}
-@media(max-width:860px){.pj-in{grid-template-columns:1fr}}
-
-/* ---------- Cursor: hidden until the mouse moves, never on touch ---------- */
-.cursor{opacity:0}.cursor.on{opacity:1}
-@media(hover:none){.cursor{display:none}}
+/* ---------- Motion graphics ---------- */
+.hero{position:relative;isolation:isolate}
+.mg{fill:none;stroke:color-mix(in srgb,var(--acc) 35%,transparent);stroke-width:1.5;pointer-events:none}
+.mg .sig{stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-dasharray:10 90;animation:sig 3.2s linear infinite}
+.mg-hero{position:absolute;right:-4vw;top:12vh;width:min(34vw,520px);z-index:-1}
+.vm-in>svg.mg-vm{position:absolute;top:24px;right:24px;width:clamp(80px,9vw,130px);z-index:0}
+.mg .spin{stroke:var(--acc);stroke-width:2;transform-origin:60px 60px;animation:spin 4s linear infinite}
+.mg .blink{fill:var(--acc);stroke:none;animation:blink 2s ease-in-out infinite}
+.mg.still *{animation-play-state:paused}
+@keyframes sig{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes blink{50%{opacity:.15}}
+@media(max-width:900px){.mg-hero{display:none}}
+@media(prefers-reduced-motion:reduce){.mg *{animation:none!important}.mg .sig{display:none}}
