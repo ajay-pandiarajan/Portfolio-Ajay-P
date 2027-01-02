@@ -132,13 +132,16 @@ function makeViewer(items,kind){
  let cur=-1,pos=0,st=null,bend=0;
  const caption=i=>{if(i===cur)return;cur=i;$('h3',cap).textContent=items[i].t;$('p',cap).textContent=items[i].s;
   $('small',cap).textContent=`${pad2(i+1)} / ${pad2(n)}`};
- const draw=()=>{const w=els[0].offsetWidth,gap=w*1.22,half=row.offsetWidth/2||1;
+ const draw=()=>{const w=Math.max(...els.map(e=>e.offsetWidth)),gap=w*1.1,half=row.offsetWidth/2||1;
   els.forEach((el,i)=>{const x=(i-pos)*gap,d=clamp(x/half,-1.4,1.4),show=Math.abs(x)<half+w;
    el.style.visibility=show?'visible':'hidden';el.classList.toggle('mid',Math.abs(i-pos)<.5);
    if(show)el.style.transform=`translate(-50%,-50%) translateX(${x}px) perspective(900px) rotateY(${-d*10+bend}deg) skewY(${bend*d*.25}deg)`});
   $('.cg-cap b',host).style.transform=`scaleX(${pos/(n-1)})`;
   caption(clamp(Math.round(pos),0,n-1))};
  if(!reduce)gsap.ticker.add(()=>{const to=clamp(lenis.velocity*.7,-22,22);if(Math.abs(to-bend)<.05)return;bend+=(to-bend)*.12;draw()});
+ /* card takes the exact shape of its certificate */
+ els.forEach(el=>{const im=$('img',el),fit=()=>{if(!im.naturalWidth)return;el.style.setProperty('--r',im.naturalWidth/im.naturalHeight);draw()};
+  im.complete?fit():im.addEventListener('load',fit)});
  host.addEventListener('click',e=>{const b=e.target.closest('.cg-item');if(!b)return;
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
