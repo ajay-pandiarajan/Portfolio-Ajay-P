@@ -124,20 +124,21 @@ function makeViewer(items,kind){
 (()=>{const host=$('#certList');if(!host)return;
  const items=certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),n=items.length;
  host.innerHTML=`<div class="cg"><div class="cg-stage">
-  <p class="cg-word" aria-hidden="true">CERTIFIED</p>
+  
   <div class="cg-row">${items.map((it,i)=>`<button type="button" class="cg-item" data-i="${i}" aria-label="View ${esc(it.t)}"><img src="${enc(it.img)}" alt="" loading="lazy"></button>`).join('')}</div>
-  <div class="cg-cap"><h3></h3><p></p><small></small></div></div></div>`;
+  <div class="cg-cap"><h3></h3><p></p><small></small><i><b></b></i></div></div></div>`;
  const vw=makeViewer(items,'certificates'),wrap=$('.cg',host),row=$('.cg-row',host),els=$$('.cg-item',host),
-  word=$('.cg-word',host),cap=$('.cg-cap',host);
- let cur=-1,pos=0,st=null;
+  cap=$('.cg-cap',host);
+ let cur=-1,pos=0,st=null,bend=0;
  const caption=i=>{if(i===cur)return;cur=i;$('h3',cap).textContent=items[i].t;$('p',cap).textContent=items[i].s;
   $('small',cap).textContent=`${pad2(i+1)} / ${pad2(n)}`};
- const draw=()=>{const w=els[0].offsetWidth,gap=w*1.3,half=row.offsetWidth/2||1;
+ const draw=()=>{const w=els[0].offsetWidth,gap=w*1.22,half=row.offsetWidth/2||1;
   els.forEach((el,i)=>{const x=(i-pos)*gap,d=clamp(x/half,-1.4,1.4),show=Math.abs(x)<half+w;
-   el.style.visibility=show?'visible':'hidden';
-   if(show)el.style.transform=`translate(-50%,-50%) translateX(${x}px) perspective(900px) scale(${1+Math.abs(d)*.25}) rotateY(${-d*32}deg)`});
-  word.style.transform=`translate(-50%,-50%) translateX(${(.5-pos/(n-1))*30}vw)`;
+   el.style.visibility=show?'visible':'hidden';el.classList.toggle('mid',Math.abs(i-pos)<.5);
+   if(show)el.style.transform=`translate(-50%,-50%) translateX(${x}px) perspective(900px) rotateY(${-d*10+bend}deg) skewY(${bend*d*.25}deg)`});
+  $('.cg-cap b',host).style.transform=`scaleX(${pos/(n-1)})`;
   caption(clamp(Math.round(pos),0,n-1))};
+ if(!reduce)gsap.ticker.add(()=>{const to=clamp(lenis.velocity*.7,-22,22);if(Math.abs(to-bend)<.05)return;bend+=(to-bend)*.12;draw()});
  host.addEventListener('click',e=>{const b=e.target.closest('.cg-item');if(!b)return;
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
@@ -291,29 +292,15 @@ if(matchMedia('(pointer:fine)').matches){
  if(!fine){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.55});cards.forEach(c=>io.observe(c))}
 })();
 
-/* ---------- HERO HEADING: cursor-reactive words, idle wave, tap ripple ---------- */
-(()=>{const h=$('.hero h1');if(!h)return;
- const ws=$$(':scope>span',h).map(el=>({el,f:0,y:0,s:1,b:0}));if(!ws.length)return;
- let px=0,py=0,near=false,vis=true,fs=16;const t0=performance.now();
- new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(h);
- const measure=()=>fs=parseFloat(getComputedStyle(h).fontSize)||16;measure();addEventListener('resize',measure);
- const info=()=>ws.map(w=>{const r=w.el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
- addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;px=e.clientX;py=e.clientY;
-   const r=h.getBoundingClientRect(),m=120;near=px>r.left-m&&px<r.right+m&&py>r.top-m&&py<r.bottom+m});
- document.documentElement.addEventListener('mouseleave',()=>near=false);
- h.addEventListener('pointerdown',e=>{const c=info(),rad=h.getBoundingClientRect().width*.35;
-   ws.forEach((w,i)=>{w.b=Math.max(0,1-Math.hypot(e.clientX-c[i][0],e.clientY-c[i][1])/rad)*1.15})});
- (function frame(now){requestAnimationFrame(frame);
-   if(!vis||!h.classList.contains('ready'))return;
-   const t=(now-t0)/1000,c=near?info():null,rad=Math.max(180,h.getBoundingClientRect().width*.24);
-   ws.forEach((w,i)=>{let f=0;
-     if(near)f=Math.max(0,1-Math.hypot(px-c[i][0],py-c[i][1])/rad);
-     else if(!reduce)f=Math.pow(Math.max(0,Math.sin(t*1.5-i*.95)),3)*.55;
-     w.b*=.92;f=Math.max(f,w.b);
-     const ty=-f*fs*.09,ts=1+f*.06;
-     w.y+=(ty-w.y)*.16;w.s+=(ts-w.s)*.16;
-     w.el.style.transform=`translate3d(0,${w.y.toFixed(2)}px,0) scale(${w.s.toFixed(4)})`;
-     w.el.style.setProperty('--f',Math.min(1,f).toFixed(3))})})(t0);
+/* ---------- HERO HEADING: letters fade in around the cursor / finger ---------- */
+(()=>{const h=$('.hero h1');if(!h||reduce)return;
+ h.setAttribute('aria-label',h.textContent.replace(/\s+/g,' ').trim());
+ const ls=$$('.w',h).flatMap(w=>{w.setAttribute('aria-hidden','true');w.innerHTML=[...w.textContent].map(c=>`<span class="hl">${esc(c)}</span>`).join('');return $$('.hl',w)});
+ const move=e=>{h.classList.add('dim');ls.forEach(l=>{const r=l.getBoundingClientRect(),near=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<170;
+  if(near){l.classList.add('lit');clearTimeout(l.t);l.t=setTimeout(()=>l.classList.remove('lit'),1400)}})};
+ const hero=$('.hero');hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);
+ let t;const rest=()=>{clearTimeout(t);t=setTimeout(()=>h.classList.remove('dim'),2500)};
+ hero.addEventListener('pointermove',rest);hero.addEventListener('pointerdown',rest);
 })();
 
 /* ---------- MENU: macOS-style frosted list (replaces the top nav) ---------- */
@@ -371,12 +358,12 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
   if(reduce)return;
   stacks.forEach(cards=>{
    /* how far each card has slid over the ones before it */
-   const p=cards.map(c=>clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
-   cards.forEach((c,i)=>{const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
+   const p=cards.map(c=>getComputedStyle(c).position!=='sticky'?0:clamp(1-(c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top))/c.offsetHeight,0,1));
+   cards.forEach((c,i)=>{if(getComputedStyle(c).position!=='sticky'){c.firstElementChild.style.transform='';return}const depth=p.slice(i+1).reduce((a,b)=>a+b,0);c.firstElementChild.style.transform=`scale(${1-depth*.035})`});
   });
  };
  /* a project card taller than the screen scrolls fully into view before it sticks */
- const fit=()=>{[...stacks[1],...stacks[2]].forEach(c=>{c.style.top='';const t=parseFloat(getComputedStyle(c).top);
+ const fit=()=>{[...stacks[1],...stacks[2]].forEach(c=>{c.style.top='';if(getComputedStyle(c).position!=='sticky')return;const t=parseFloat(getComputedStyle(c).top);
   c.style.top=Math.min(t,innerHeight-c.offsetHeight-12)+'px'});update()};
  addEventListener('scroll',update,{passive:true});addEventListener('resize',fit);addEventListener('load',fit);
  document.fonts&&document.fonts.ready.then(fit);fit();
@@ -403,3 +390,5 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('still',!e.isIntersecting)));
  $$('.mg').forEach(x=>io.observe(x));
 })();
+
+{const m=$('#menu'),t=$('.dock .theme');if(m&&t){t.insertAdjacentHTML('beforeend','<span>Theme</span>');m.append(t)}}
