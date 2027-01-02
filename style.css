@@ -395,3 +395,39 @@ a.pj-btn:hover{background:#101214;color:#fff;transform:translateY(-3px)}
 .mg-ping circle:first-child{fill:var(--acc)}
 .mg .ring{transform-origin:100px 100px;animation:ping 3s ease-out infinite;opacity:0}
 @keyframes ping{from{scale:.1;opacity:1}to{scale:1;opacity:0}}
+
+/* ---------- Bottom menu: one button that expands ---------- */
+.bar{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.bar .dock{width:auto;padding:6px;gap:0}
+.bar .dock>:not(.menu-btn){display:none}
+.bar .dock .menu-btn{display:block;width:52px;height:52px}
+.menu{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-height:calc(100svh - 112px);transform-origin:50% 100%}
+.menu a{padding:10px 16px}
+.menu .theme{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:auto;padding:12px;margin:4px 0 0;color:var(--ink);font:500 .95rem var(--b)}
+
+/* ---------- Hero letters ---------- */
+.hl{transition:opacity .9s}
+h1.dim .hl{opacity:.18}
+h1.dim .hl.lit{opacity:1;transition-duration:.25s}
+
+/* ---------- Certificates: carousel ---------- */
+.cg-item{width:clamp(220px,22vw,420px);aspect-ratio:3/4;max-height:56vh;padding:0;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none}
+.cg-item img{filter:grayscale(1);transition:filter .5s}
+.cg-item.mid img,.cg-item:hover img{filter:none}
+.cg-cap{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.cg-cap h3{font-size:clamp(1.05rem,1.8vw,1.5rem)}
+.cg-cap i{display:block;width:140px;height:2px;margin:10px auto 0;background:var(--line)}
+.cg-cap i b{display:block;height:100%;background:var(--acc);transform-origin:left}
+.cg-row{top:8vh}
+
+/* ---------- Mobile fixes ---------- */
+@media(max-width:900px){
+ .pj{position:relative!important;top:auto!important;margin-bottom:0}
+ .pj-in{transform:none!important}
+ .mg-wave,.mg-ping{display:none}
+ .vm-in>svg.mg-vm{width:64px;top:16px;right:16px}
+ .cg-item{width:68vw;max-height:48vh}
+ .cg-stage{height:100svh}
+ .foot input,.foot textarea{font-size:16px;max-width:100%}
+ .copy{padding-bottom:84px}
+}
