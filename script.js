@@ -120,27 +120,34 @@ function makeViewer(items,kind){
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
 })();
-/* ---------- CERTIFICATES: sticky stacked cards (like principles), preview follows the cursor ---------- */
+/* ---------- CERTIFICATES: curved 3D gallery driven by scroll, giant word behind ---------- */
 (()=>{const host=$('#certList');if(!host)return;
- const groups=[['NPTEL & events',/NPTEL|place|GALAXY|Sanchar/],['Infosys Springboard',/Infosys/],['Programming',/SSI|Edupyramids/],['Professional',/IEEE|HP LIFE/]];
- const items=[];
- host.innerHTML=`<div class="ccs">${groups.map(([name,re],g)=>{
-  const rows=certs.filter(c=>re.test(c[3])).map(([img,pdf,t,sub])=>{const i=items.push({img,href:pdf||img,pdf:!!pdf,t,s:sub})-1;
-   return`<li><button type="button" data-i="${i}"><span>${esc(t)}</span><small>${esc(sub)}</small></button></li>`}).join('');
-  return`<article class="cc" style="--i:${g}"><div class="cc-in"><h3>${esc(name)}</h3><ul>${rows}</ul></div></article>`}).join('')}</div>`;
- const vw=makeViewer(items,'certificates'),peek=document.createElement('img');
- peek.className='cp';peek.alt='';document.body.append(peek);
- const hide=()=>peek.classList.remove('on');
- host.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;hide();
+ const items=certs.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s})),n=items.length;
+ host.innerHTML=`<div class="cg"><div class="cg-stage">
+  <p class="cg-word" aria-hidden="true">CERTIFIED</p>
+  <div class="cg-row">${items.map((it,i)=>`<button type="button" class="cg-item" data-i="${i}" aria-label="View ${esc(it.t)}"><img src="${enc(it.img)}" alt="" loading="lazy"></button>`).join('')}</div>
+  <div class="cg-cap"><h3></h3><p></p><small></small></div></div></div>`;
+ const vw=makeViewer(items,'certificates'),wrap=$('.cg',host),row=$('.cg-row',host),els=$$('.cg-item',host),
+  word=$('.cg-word',host),cap=$('.cg-cap',host);
+ let cur=-1,pos=0,st=null;
+ const caption=i=>{if(i===cur)return;cur=i;$('h3',cap).textContent=items[i].t;$('p',cap).textContent=items[i].s;
+  $('small',cap).textContent=`${pad2(i+1)} / ${pad2(n)}`};
+ const draw=()=>{const w=els[0].offsetWidth,gap=w*1.3,half=row.offsetWidth/2||1;
+  els.forEach((el,i)=>{const x=(i-pos)*gap,d=clamp(x/half,-1.4,1.4),show=Math.abs(x)<half+w;
+   el.style.visibility=show?'visible':'hidden';
+   if(show)el.style.transform=`translate(-50%,-50%) translateX(${x}px) perspective(900px) scale(${1+Math.abs(d)*.25}) rotateY(${-d*32}deg)`});
+  word.style.transform=`translate(-50%,-50%) translateX(${(.5-pos/(n-1))*30}vw)`;
+  caption(clamp(Math.round(pos),0,n-1))};
+ host.addEventListener('click',e=>{const b=e.target.closest('.cg-item');if(!b)return;
   const r=b.getBoundingClientRect(),kb=!e.clientX&&!e.clientY;
   vw.open(+b.dataset.i,kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,b)});
- if(!FINE)return;
- host.addEventListener('pointermove',e=>{const b=e.target.closest('[data-i]');if(!b)return hide();
-  const src=enc(items[+b.dataset.i].img);if(peek.getAttribute('src')!==src)peek.src=src;
-  peek.classList.add('on');
-  gsap.to(peek,{x:Math.min(e.clientX+28,innerWidth-300),y:e.clientY-100,duration:reduce?0:.45,ease:'power3.out',overwrite:'auto'})});
- host.addEventListener('pointerleave',hide);
- addEventListener('scroll',hide,{passive:true});
+ if(reduce){wrap.classList.add('flat');caption(0);
+  host.addEventListener('focusin',e=>{const b=e.target.closest('.cg-item');if(b)caption(+b.dataset.i)});return}
+ wrap.style.setProperty('--n',n);
+ st=ScrollTrigger.create({trigger:wrap,start:'top top',end:'bottom bottom',onUpdate:t=>{pos=t.progress*(n-1);draw()},onRefresh:t=>{pos=t.progress*(n-1);draw()}});
+ host.addEventListener('focusin',e=>{const b=e.target.closest('.cg-item');
+  if(b&&b.matches(':focus-visible')){row.scrollLeft=0;lenis.scrollTo(st.start+(st.end-st.start)*b.dataset.i/(n-1),{immediate:true})}});
+ draw();
 })();
 
 /* auto-update the Projects / Certificates counters from the lists above */
