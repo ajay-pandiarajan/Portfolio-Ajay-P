@@ -379,7 +379,6 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
  $$('.mg').forEach(x=>io.observe(x));
 })();
 
-{const m=$('#menu'),t=$('.dock .theme');if(m&&t){t.insertAdjacentHTML('beforeend','<span>Theme</span>');m.append(t)}}
 
 /* dock label follows the section in view; layout is re-measured when heights change */
 {const b=$('.menu-btn'),t=document.createElement('span');t.textContent='home';b.append(t);
