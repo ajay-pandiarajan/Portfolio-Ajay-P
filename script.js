@@ -123,7 +123,6 @@ function makeViewer(items,kind){
 /* ---------- CERTIFICATES + TRAINING: minimal list, preview follows the cursor ---------- */
 (()=>{const peek=document.createElement('img');peek.className='cp';peek.alt='';document.body.append(peek);
  const hide=()=>peek.classList.remove('on');addEventListener('scroll',hide,{passive:true});
- const training=/SSI|Edupyramids/;
  const list=(sel,rows,label)=>{const host=$(sel);if(!host)return;
   const items=rows.map(([img,pdf,t,s])=>({img,href:pdf||img,pdf:!!pdf,t,s}));
   host.innerHTML=`<ul class="cl">${items.map((it,i)=>`<li><button type="button" data-i="${i}"><span>${esc(it.t)}</span><small>${esc(it.s)}</small></button></li>`).join('')}</ul>`;
@@ -137,8 +136,7 @@ function makeViewer(items,kind){
    peek.classList.add('on');
    gsap.to(peek,{x:Math.min(e.clientX+28,innerWidth-360),y:e.clientY-130,duration:reduce?0:.4,ease:'power3.out',overwrite:'auto'})});
   host.addEventListener('pointerleave',hide)};
- list('#certList',certs.filter(c=>!training.test(c[3])),'certificates');
- list('#trainList',certs.filter(c=>training.test(c[3])),'training and workshops');
+ list('#certList',certs,'certificates');
 })();
 
 /* auto-update the Projects / Certificates counters from the lists above */
@@ -382,3 +380,10 @@ $$('.soc').forEach(a=>a.addEventListener('pointermove',e=>{const r=a.getBounding
 })();
 
 {const m=$('#menu'),t=$('.dock .theme');if(m&&t){t.insertAdjacentHTML('beforeend','<span>Theme</span>');m.append(t)}}
+
+/* dock label follows the section in view; layout is re-measured when heights change */
+{const b=$('.menu-btn'),t=document.createElement('span');t.textContent='home';b.append(t);
+ const names={hero:'home',achievements:'certificates'};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)t.textContent=names[e.target.id]||e.target.id}),{rootMargin:'-45% 0px -54% 0px'});
+ $$('main>[id]').forEach(s=>io.observe(s));
+ let r;new ResizeObserver(()=>{clearTimeout(r);r=setTimeout(()=>ScrollTrigger.refresh(),200)}).observe($('main'));}
