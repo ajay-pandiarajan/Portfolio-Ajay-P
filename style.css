@@ -431,3 +431,7 @@ h1.dim .hl.lit{opacity:1;transition-duration:.25s}
  .foot input,.foot textarea{font-size:16px;max-width:100%}
  .copy{padding-bottom:84px}
 }
+
+/* certificates: no empty bands around the image */
+.cg-item{--r:1.41;width:min(40vw,calc(56vh * var(--r)));aspect-ratio:var(--r);max-height:none}
+@media(max-width:900px){.cg-item{width:min(82vw,calc(48vh * var(--r)));max-height:none}}
